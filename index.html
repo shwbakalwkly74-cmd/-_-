@@ -229,13 +229,14 @@
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 16px;
     }
-    .banner-img {
+    .banner-img, .video-preview {
       width: 100%;
-      max-height: 220px;
+      max-height: 240px;
       object-fit: cover;
       border-radius: 12px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
+      background: #000;
     }
     .badge {
       display: inline-block;
@@ -246,14 +247,6 @@
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
-    }
-    .card-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
     }
 
     input, select, textarea {
@@ -270,6 +263,40 @@
       outline: none;
       border-color: var(--primary);
     }
+
+    .media-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .media-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      margin-bottom: 0;
+    }
+    .file-label {
+      background: var(--gold-soft);
+      color: var(--primary);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preview-box {
+      margin-bottom: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px dashed var(--border);
+      background: #fafcfb;
+      padding: 6px;
+      display: none;
+    }
+    .preview-box.active { display: block; }
 
     .modal-backdrop {
       position: fixed;
@@ -360,9 +387,12 @@
         يتم تثبيت المرحلة مرة واحدة على حسابك لعرض الكورسات والاختبارات المناسبة لك.
       </p>
       <select id="stageSelect">
+        <option value="أولى إعدادي">أولى إعدادي</option>
+        <option value="تانية إعدادي">تانية إعدادي</option>
         <option value="تالتة إعدادي">تالتة إعدادي</option>
         <option value="أولى ثانوي">أولى ثانوي</option>
         <option value="تانية ثانوي">تانية ثانوي</option>
+        <option value="تالتة ثانوي">تالتة ثانوي</option>
       </select>
       <button id="saveStageBtn" class="btn btn-primary btn-block">تثبيت المرحلة والدخول</button>
     </div>
@@ -463,27 +493,40 @@
 
       <div id="adminPanel" style="display:none;">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-          الإضافة والحذف هنا يسمّعان لحظياً في <strong>Firestore</strong> أو يمكنك الحذف مباشرة من <strong>Firebase Console</strong>.
+          يمكنك اختيار صورة أو فيديو من المعرض للمعاينة والشكل فوراً، والبيانات النصية والروابط تُحفظ لحظياً في <strong>Firestore</strong>.
         </p>
 
         <select id="adminStage">
+          <option value="أولى إعدادي">أولى إعدادي</option>
+          <option value="تانية إعدادي">تانية إعدادي</option>
           <option value="تالتة إعدادي">تالتة إعدادي</option>
           <option value="أولى ثانوي">أولى ثانوي</option>
           <option value="تانية ثانوي">تانية ثانوي</option>
+          <option value="تالتة ثانوي">تالتة ثانوي</option>
         </select>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
         <h4 style="color:var(--primary); margin-bottom:6px;">إضافة إعلان</h4>
         <input id="annTitle" placeholder="عنوان الإعلان" />
         <textarea id="annBody" rows="2" placeholder="تفاصيل الإعلان"></textarea>
-        <input id="annImg" placeholder="رابط صورة اختياري (https://...)" />
+        <div class="media-row">
+          <input id="annImg" type="text" placeholder="رابط صورة اختياري (https://...)" />
+          <label class="file-label" for="annGalleryFile">🖼️ صورة من المعرض</label>
+          <input id="annGalleryFile" type="file" accept="image/*" style="display:none;" />
+        </div>
+        <div id="annPreviewBox" class="preview-box"></div>
         <button id="addAnnBtn" class="btn btn-gold btn-block">نشر الإعلان</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
         <h4 style="color:var(--primary); margin-bottom:6px;">إضافة كورس / درس</h4>
         <input id="courseTitle" placeholder="اسم الكورس أو الدرس" />
         <input id="courseDesc" placeholder="وصف مختصر" />
-        <input id="courseUrl" placeholder="رابط الفيديو أو الملف (https://...)" />
+        <div class="media-row">
+          <input id="courseUrl" type="text" placeholder="رابط الفيديو أو الملف (https://...)" />
+          <label class="file-label" for="courseGalleryFile">🎬 فيديو من المعرض</label>
+          <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
+        </div>
+        <div id="coursePreviewBox" class="preview-box"></div>
         <button id="addCourseBtn" class="btn btn-primary btn-block">إضافة الكورس</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
@@ -542,6 +585,9 @@
     let allStageContent = {};
     let unsubscribeContent = null;
 
+    let annLocalPreviewUrl = "";
+    let courseLocalPreviewUrl = "";
+
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
     const stageModal = document.getElementById("stageModal");
@@ -573,6 +619,26 @@
         document.getElementById(btn.dataset.section).classList.add("active");
         sidebar.classList.remove("open");
       });
+    });
+
+    document.getElementById("annGalleryFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (annLocalPreviewUrl) URL.revokeObjectURL(annLocalPreviewUrl);
+      annLocalPreviewUrl = URL.createObjectURL(file);
+      const box = document.getElementById("annPreviewBox");
+      box.innerHTML = `<img class="banner-img" style="margin-bottom:0;" src="${annLocalPreviewUrl}" alt="معاينة الصورة" />`;
+      box.classList.add("active");
+    });
+
+    document.getElementById("courseGalleryFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (courseLocalPreviewUrl) URL.revokeObjectURL(courseLocalPreviewUrl);
+      courseLocalPreviewUrl = URL.createObjectURL(file);
+      const box = document.getElementById("coursePreviewBox");
+      box.innerHTML = `<video class="video-preview" style="margin-bottom:0;" src="${courseLocalPreviewUrl}" controls></video>`;
+      box.classList.add("active");
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -671,7 +737,7 @@
           <span class="badge">كورس / درس</span>
           <h3>${escapeHtml(c.title)}</h3>
           <p style="color:var(--muted); margin-bottom:12px;">${escapeHtml(c.desc || "")}</p>
-          <a class="btn btn-primary btn-block" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح الدرس</a>
+          ${c.url ? `<a class="btn btn-primary btn-block" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح الدرس</a>` : ""}
         </div>
       `).join("");
     }
@@ -798,6 +864,9 @@
       document.getElementById("annTitle").value = "";
       document.getElementById("annBody").value = "";
       document.getElementById("annImg").value = "";
+      document.getElementById("annGalleryFile").value = "";
+      document.getElementById("annPreviewBox").classList.remove("active");
+      document.getElementById("annPreviewBox").innerHTML = "";
       alert("تم نشر الإعلان بنجاح");
     });
 
@@ -806,7 +875,7 @@
       const title = document.getElementById("courseTitle").value.trim();
       const desc = document.getElementById("courseDesc").value.trim();
       const url = document.getElementById("courseUrl").value.trim();
-      if (!title || !url) return;
+      if (!title) return;
 
       const ref = doc(db, "platform", "stageContent");
       await setDoc(ref, {}, { merge: true });
@@ -816,6 +885,9 @@
       document.getElementById("courseTitle").value = "";
       document.getElementById("courseDesc").value = "";
       document.getElementById("courseUrl").value = "";
+      document.getElementById("courseGalleryFile").value = "";
+      document.getElementById("coursePreviewBox").classList.remove("active");
+      document.getElementById("coursePreviewBox").innerHTML = "";
       alert("تمت إضافة الكورس بنجاح");
     });
 
