@@ -10,24 +10,24 @@
 
   <style>
     :root {
-      --primary: #0f5132;
-      --primary-light: #198754;
-      --gold: #c9a227;
-      --gold-soft: #f6eed6;
-      --bg: #f6f8f5;
+      --navy: #0f2942;
+      --blue: #1d5d9b;
+      --blue-soft: #e6f0fa;
+      --ice: #f3f7fb;
       --surface: #ffffff;
-      --text: #1c2822;
-      --muted: #5c6b64;
-      --border: #dce5df;
-      --danger: #b02a37;
-      --shadow: 0 8px 24px rgba(15, 81, 50, 0.08);
-      --radius: 16px;
+      --text: #142230;
+      --muted: #5c7085;
+      --border: #d5e2ee;
+      --danger: #b4233c;
+      --success: #1565c0;
+      --shadow: 0 12px 30px rgba(15, 41, 66, 0.08);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Cairo', sans-serif;
-      background: var(--bg);
+      background: var(--ice);
       color: var(--text);
       min-height: 100vh;
     }
@@ -38,13 +38,16 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top right, #e6f2eb, #f6f8f5 55%, #f3ecd4);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(29, 93, 155, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(15, 41, 66, 0.14), transparent 50%),
+        var(--ice);
     }
     .auth-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 5px solid var(--primary);
-      border-radius: 22px;
+      border-top: 5px solid var(--blue);
+      border-radius: 24px;
       padding: 36px 28px;
       width: 100%;
       max-width: 440px;
@@ -53,21 +56,21 @@
     }
     .brand-title {
       font-family: 'Amiri', serif;
-      font-size: 2.3rem;
-      color: var(--primary);
-      margin-bottom: 6px;
+      font-size: 2.35rem;
+      color: var(--navy);
+      margin-bottom: 4px;
     }
     .brand-sub {
-      color: var(--gold);
+      color: var(--blue);
       font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 22px;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
     }
     .auth-note {
       color: var(--muted);
       font-size: 0.92rem;
       margin-bottom: 24px;
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
     .btn {
@@ -83,14 +86,15 @@
       justify-content: center;
       gap: 8px;
       text-decoration: none;
+      font-size: 0.92rem;
     }
-    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-gold { background: var(--gold); color: #1b1605; }
+    .btn:hover { transform: translateY(-1px); opacity: 0.96; }
+    .btn-primary { background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; }
+    .btn-soft { background: var(--blue-soft); color: var(--navy); }
     .btn-outline {
       background: transparent;
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
     }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-block { width: 100%; }
@@ -98,7 +102,7 @@
     #appShell { display: none; min-height: 100vh; }
 
     .topbar {
-      background: var(--primary);
+      background: linear-gradient(90deg, var(--navy), var(--blue));
       color: #fff;
       padding: 12px 20px;
       display: flex;
@@ -107,13 +111,9 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 18px rgba(15, 41, 66, 0.16);
     }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
     .menu-btn {
       background: rgba(255,255,255,0.14);
       color: #fff;
@@ -124,36 +124,29 @@
       font-size: 1.25rem;
       cursor: pointer;
     }
-    .top-brand h1 {
-      font-family: 'Amiri', serif;
-      font-size: 1.45rem;
-      line-height: 1.1;
-    }
-    .top-brand span {
-      font-size: 0.78rem;
-      color: #f4df9b;
-      display: block;
-    }
+    .top-brand h1 { font-family: 'Amiri', serif; font-size: 1.45rem; line-height: 1.1; }
+    .top-brand span { font-size: 0.78rem; color: #cfe4f7; display: block; }
 
     .account-badge {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(201,162,39,0.55);
+      border: 1px solid rgba(255,255,255,0.28);
+      cursor: pointer;
     }
     .account-badge img {
       width: 34px;
       height: 34px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid var(--gold);
+      border: 2px solid #cfe4f7;
     }
     .account-info { line-height: 1.25; text-align: right; }
     .account-info strong { font-size: 0.85rem; display: block; }
-    .account-info small { font-size: 0.72rem; color: #f4df9b; }
+    .account-info small { font-size: 0.72rem; color: #cfe4f7; }
 
     .layout { display: flex; min-height: calc(100vh - 67px); }
     .sidebar {
@@ -183,8 +176,8 @@
       gap: 10px;
       transition: 0.2s;
     }
-    .nav-item:hover { background: var(--gold-soft); color: var(--primary); }
-    .nav-item.active { background: var(--primary); color: #fff; }
+    .nav-item:hover { background: var(--blue-soft); color: var(--navy); }
+    .nav-item.active { background: var(--navy); color: #fff; }
     .sidebar-footer {
       margin-top: auto;
       padding-top: 14px;
@@ -204,16 +197,45 @@
     .section.active { display: block; }
 
     .hero-card {
-      background: linear-gradient(135deg, var(--primary), #166540);
+      background: linear-gradient(135deg, var(--navy), var(--blue));
       color: #fff;
       border-radius: var(--radius);
       padding: 24px;
       margin-bottom: 20px;
-      border: 1px solid var(--gold);
       box-shadow: var(--shadow);
     }
     .hero-card h2 { font-family: 'Amiri', serif; font-size: 1.9rem; margin-bottom: 4px; }
-    .hero-card p { color: #e9f3ee; font-size: 0.95rem; }
+    .hero-card p { color: #dcebfa; font-size: 0.95rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .stat-box small { color: var(--muted); font-size: 0.82rem; display: block; }
+    .stat-box strong { color: var(--navy); font-size: 1.55rem; font-weight: 800; }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--blue-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), #3b82f6);
+      transition: width 0.3s ease;
+    }
 
     .card {
       background: var(--surface);
@@ -221,12 +243,12 @@
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
     }
-    .card h3 { color: var(--primary); margin-bottom: 8px; }
+    .card h3 { color: var(--navy); margin-bottom: 8px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 16px;
     }
     .banner-img, .video-preview {
@@ -236,18 +258,21 @@
       border-radius: 12px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
-      background: #000;
+      background: #0b1926;
     }
     .badge {
       display: inline-block;
-      background: var(--gold-soft);
-      color: #7c6008;
+      background: var(--blue-soft);
+      color: var(--navy);
       font-weight: 700;
       font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
+    .badge.done { background: #dbeafe; color: #1d4ed8; }
+
+    .card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
     input, select, textarea {
       width: 100%;
@@ -259,10 +284,7 @@
       margin-bottom: 10px;
       background: #fff;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
 
     .media-row {
       display: flex;
@@ -271,15 +293,11 @@
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
-    .media-row input[type="text"] {
-      flex: 1;
-      min-width: 180px;
-      margin-bottom: 0;
-    }
+    .media-row input[type="text"] { flex: 1; min-width: 180px; margin-bottom: 0; }
     .file-label {
-      background: var(--gold-soft);
-      color: var(--primary);
-      border: 1px solid var(--gold);
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 0.85rem;
@@ -292,7 +310,7 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px dashed var(--border);
-      background: #fafcfb;
+      background: var(--ice);
       padding: 6px;
       display: none;
     }
@@ -301,7 +319,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.52);
+      background: rgba(10, 25, 41, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -317,9 +335,9 @@
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
-      border-top: 5px solid var(--gold);
+      border-top: 5px solid var(--blue);
     }
-    .modal h3 { color: var(--primary); margin-bottom: 12px; }
+    .modal h3 { color: var(--navy); margin-bottom: 12px; }
 
     .manage-item {
       border: 1px solid var(--border);
@@ -330,7 +348,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #fafcfb;
+      background: var(--ice);
     }
     .manage-item span { font-size: 0.88rem; font-weight: 600; }
 
@@ -341,7 +359,7 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: var(--primary);
+      background: var(--navy);
       opacity: 0.16;
       cursor: pointer;
       z-index: 90;
@@ -371,7 +389,7 @@
       <div class="brand-sub">منصة مس مروة التعليمية للعلوم الشرعية</div>
       <p class="auth-note">
         مرحباً بك في منصتك التعليمية للعلوم الشرعية.<br />
-        سجّل دخولك بحساب Google لتثبيت مرحلتك الدراسية ومتابعة الكورسات والاختبارات والمنتدى.
+        سجّل دخولك بحساب Google أولاً، وبعدها ستختار مرحلتك الدراسية وتبدأ متابعة تقدمك.
       </p>
       <button id="googleLoginBtn" class="btn btn-primary btn-block">
         تسجيل الدخول بحساب Google
@@ -382,9 +400,9 @@
 
   <div id="stageModal" class="modal-backdrop">
     <div class="modal">
-      <h3>اختر مرحلتك الدراسية</h3>
+      <h3>تثبيت المرحلة الدراسية</h3>
       <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
-        يتم تثبيت المرحلة مرة واحدة على حسابك لعرض الكورسات والاختبارات المناسبة لك.
+        تم تسجيل دخولك بنجاح. اختر مرحلتك الدراسية ليتم تثبيتها على حسابك وعرض محتواها.
       </p>
       <select id="stageSelect">
         <option value="أولى إعدادي">أولى إعدادي</option>
@@ -408,11 +426,11 @@
         </div>
       </div>
 
-      <div class="account-badge">
+      <div id="topAccountBadge" class="account-badge" title="عرض حسابي وتقدمي">
         <img id="userAvatar" src="" alt="صورة الطالب" />
         <div class="account-info">
           <strong id="userName">الطالب</strong>
-          <small id="userMeta">المرحلة • التقدم</small>
+          <small id="userMeta">المرحلة • التقدم 0%</small>
         </div>
       </div>
     </header>
@@ -422,6 +440,7 @@
         <button class="nav-item active" data-section="homeSection">🏠 الرئيسية والإعلانات</button>
         <button class="nav-item" data-section="coursesSection">📚 الكورسات والدروس</button>
         <button class="nav-item" data-section="examsSection">📝 الاختبارات</button>
+        <button class="nav-item" data-section="accountSection">🎓 حسابي وتقدمي</button>
         <button class="nav-item" data-section="forumSection">💬 المنتدى</button>
         <button class="nav-item" data-section="supportSection">☎️ الدعم الفني</button>
 
@@ -439,22 +458,63 @@
             <h2>أهلاً بك في شرعاً وديننا</h2>
             <p>منصة مس مروة التعليمية للعلوم الشرعية — مرحلتك الحالية: <strong id="heroStage">...</strong></p>
           </div>
-          <h3 style="color:var(--primary); margin-bottom:12px;">آخر الإعلانات والتنبيهات</h3>
+          <h3 style="color:var(--navy); margin-bottom:12px;">آخر الإعلانات والتنبيهات</h3>
           <div id="announcementsList"></div>
         </section>
 
         <section id="coursesSection" class="section">
-          <h2 style="color:var(--primary); margin-bottom:14px;">الكورسات والدروس</h2>
+          <h2 style="color:var(--navy); margin-bottom:14px;">الكورسات والدروس</h2>
           <div id="coursesList" class="grid"></div>
         </section>
 
         <section id="examsSection" class="section">
-          <h2 style="color:var(--primary); margin-bottom:14px;">الاختبارات</h2>
+          <h2 style="color:var(--navy); margin-bottom:14px;">الاختبارات</h2>
           <div id="examsList" class="grid"></div>
         </section>
 
+        <section id="accountSection" class="section">
+          <h2 style="color:var(--navy); margin-bottom:14px;">حسابي وتقدمي الدراسي</h2>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <small>المرحلة المثبتة</small>
+              <strong id="accStage" style="font-size:1.2rem;">...</strong>
+            </div>
+            <div class="stat-box">
+              <small>المحاضرات التي شاهدتها</small>
+              <strong id="accLessonsCount">0</strong>
+            </div>
+            <div class="stat-box">
+              <small>الاختبارات التي عدّيتها</small>
+              <strong id="accExamsCount">0</strong>
+            </div>
+            <div class="stat-box">
+              <small>نسبة التقدم الكلية</small>
+              <strong id="accProgressPct">0%</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>شريط التقدم</h3>
+            <div class="progress-track">
+              <div id="progressBarFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h3>المحاضرات المشاهدة</h3>
+              <div id="watchedLessonsList"></div>
+            </div>
+            <div class="card">
+              <h3>الاختبارات المجتازة</h3>
+              <div id="passedExamsList"></div>
+            </div>
+          </div>
+        </section>
+
         <section id="forumSection" class="section">
-          <h2 style="color:var(--primary); margin-bottom:14px;">منتدى الأسئلة والنقاش</h2>
+          <h2 style="color:var(--navy); margin-bottom:14px;">منتدى الأسئلة والنقاش</h2>
           <div class="card">
             <h3>اطرح سؤالك للمس أو زملائك</h3>
             <textarea id="forumInput" rows="3" placeholder="اكتب سؤالك هنا..."></textarea>
@@ -469,7 +529,7 @@
             <p style="color:var(--muted); line-height:1.8; margin-bottom:12px;">
               لو واجهتك أي مشكلة في تسجيل الدخول أو الكورسات أو الاختبارات، تواصل معنا مباشرة على رقم الدعم الفني:
             </p>
-            <div style="font-size:1.3rem; font-weight:800; color:var(--primary);" dir="ltr">01147395295</div>
+            <div style="font-size:1.3rem; font-weight:800; color:var(--navy);" dir="ltr">01147395295</div>
           </div>
         </section>
       </main>
@@ -493,7 +553,7 @@
 
       <div id="adminPanel" style="display:none;">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-          يمكنك اختيار صورة أو فيديو من المعرض للمعاينة والشكل فوراً، والبيانات النصية والروابط تُحفظ لحظياً في <strong>Firestore</strong>.
+          اختيار الصور والفيديوهات من المعرض للمعاينة والشكل فوراً، والبيانات النصية والروابط تُحفظ لحظياً في <strong>Firestore</strong>.
         </p>
 
         <select id="adminStage">
@@ -506,7 +566,7 @@
         </select>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--primary); margin-bottom:6px;">إضافة إعلان</h4>
+        <h4 style="color:var(--navy); margin-bottom:6px;">إضافة إعلان</h4>
         <input id="annTitle" placeholder="عنوان الإعلان" />
         <textarea id="annBody" rows="2" placeholder="تفاصيل الإعلان"></textarea>
         <div class="media-row">
@@ -515,11 +575,11 @@
           <input id="annGalleryFile" type="file" accept="image/*" style="display:none;" />
         </div>
         <div id="annPreviewBox" class="preview-box"></div>
-        <button id="addAnnBtn" class="btn btn-gold btn-block">نشر الإعلان</button>
+        <button id="addAnnBtn" class="btn btn-primary btn-block">نشر الإعلان</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--primary); margin-bottom:6px;">إضافة كورس / درس</h4>
-        <input id="courseTitle" placeholder="اسم الكورس أو الدرس" />
+        <h4 style="color:var(--navy); margin-bottom:6px;">إضافة كورس / محاضرة</h4>
+        <input id="courseTitle" placeholder="اسم الكورس أو المحاضرة" />
         <input id="courseDesc" placeholder="وصف مختصر" />
         <div class="media-row">
           <input id="courseUrl" type="text" placeholder="رابط الفيديو أو الملف (https://...)" />
@@ -527,16 +587,16 @@
           <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
         </div>
         <div id="coursePreviewBox" class="preview-box"></div>
-        <button id="addCourseBtn" class="btn btn-primary btn-block">إضافة الكورس</button>
+        <button id="addCourseBtn" class="btn btn-primary btn-block">إضافة المحاضرة</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--primary); margin-bottom:6px;">إضافة اختبار</h4>
+        <h4 style="color:var(--navy); margin-bottom:6px;">إضافة اختبار</h4>
         <input id="examTitle" placeholder="عنوان الاختبار" />
         <input id="examUrl" placeholder="رابط الاختبار (https://...)" />
         <button id="addExamBtn" class="btn btn-primary btn-block">إضافة الاختبار</button>
 
         <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--primary); margin-bottom:8px;">إدارة وحذف عناصر المرحلة المختارة</h4>
+        <h4 style="color:var(--navy); margin-bottom:8px;">إدارة وحذف عناصر المرحلة المختارة</h4>
         <div id="adminManageList"></div>
 
         <button id="closeAdminPanel" class="btn btn-outline btn-block" style="margin-top:14px;">إغلاق اللوحة</button>
@@ -584,6 +644,7 @@
     let studentData = null;
     let allStageContent = {};
     let unsubscribeContent = null;
+    let unsubscribeStudent = null;
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
@@ -593,6 +654,18 @@
     const stageModal = document.getElementById("stageModal");
     const sidebar = document.getElementById("sidebar");
     const adminStageSelect = document.getElementById("adminStage");
+
+    function switchSection(sectionId) {
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.section === sectionId);
+      });
+      document.querySelectorAll(".section").forEach((s) => {
+        s.classList.toggle("active", s.id === sectionId);
+      });
+      sidebar.classList.remove("open");
+    }
+
+    document.getElementById("topAccountBadge").addEventListener("click", () => switchSection("accountSection"));
 
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       try {
@@ -604,21 +677,14 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       if (unsubscribeContent) unsubscribeContent();
+      if (unsubscribeStudent) unsubscribeStudent();
       await signOut(auth);
     });
 
-    document.getElementById("menuToggle").addEventListener("click", () => {
-      sidebar.classList.toggle("open");
-    });
+    document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
 
     document.querySelectorAll(".nav-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.section).classList.add("active");
-        sidebar.classList.remove("open");
-      });
+      btn.addEventListener("click", () => switchSection(btn.dataset.section));
     });
 
     document.getElementById("annGalleryFile").addEventListener("change", (e) => {
@@ -661,7 +727,8 @@
             email: user.email || "",
             photo: user.photoURL || "",
             stage,
-            completedLessons: 0
+            watchedLessons: [],
+            passedExams: []
           };
           await setDoc(studentRef, payload, { merge: true });
           studentData = payload;
@@ -669,7 +736,11 @@
           initPlatform();
         };
       } else {
-        studentData = snap.data();
+        studentData = {
+          watchedLessons: [],
+          passedExams: [],
+          ...snap.data()
+        };
         initPlatform();
       }
     });
@@ -677,27 +748,23 @@
     function initPlatform() {
       authScreen.style.display = "none";
       appShell.style.display = "block";
-
-      document.getElementById("userName").textContent = studentData.name;
-      document.getElementById("userAvatar").src = studentData.photo || "https://via.placeholder.com/40";
-      document.getElementById("userMeta").textContent = `${studentData.stage} • ${studentData.completedLessons || 0} درس`;
-      document.getElementById("heroStage").textContent = studentData.stage;
       adminStageSelect.value = studentData.stage;
+
+      const studentRef = doc(db, "students", currentUser.uid);
+      if (unsubscribeStudent) unsubscribeStudent();
+      unsubscribeStudent = onSnapshot(studentRef, (snap) => {
+        if (!snap.exists()) return;
+        studentData = { watchedLessons: [], passedExams: [], ...snap.data() };
+        renderAccountAndProgress();
+        renderStageLists();
+      });
 
       const contentRef = doc(db, "platform", "stageContent");
       if (unsubscribeContent) unsubscribeContent();
       unsubscribeContent = onSnapshot(contentRef, (snap) => {
         allStageContent = snap.exists() ? snap.data() : {};
-        const stageObj = allStageContent[studentData.stage] || {
-          announcements: [],
-          courses: [],
-          exams: [],
-          forumPosts: []
-        };
-        renderAnnouncements(stageObj.announcements || []);
-        renderCourses(stageObj.courses || []);
-        renderExams(stageObj.exams || []);
-        renderForum(stageObj.forumPosts || []);
+        renderStageLists();
+        renderAccountAndProgress();
         renderAdminManageList();
       });
     }
@@ -708,6 +775,76 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function renderStageLists() {
+      if (!studentData) return;
+      const stageObj = allStageContent[studentData.stage] || {
+        announcements: [],
+        courses: [],
+        exams: [],
+        forumPosts: []
+      };
+      renderAnnouncements(stageObj.announcements || []);
+      renderCourses(stageObj.courses || []);
+      renderExams(stageObj.exams || []);
+      renderForum(stageObj.forumPosts || []);
+    }
+
+    function renderAccountAndProgress() {
+      if (!studentData) return;
+      const stageObj = allStageContent[studentData.stage] || {};
+      const totalLessons = (stageObj.courses || []).length;
+      const totalExams = (stageObj.exams || []).length;
+      const totalItems = totalLessons + totalExams;
+
+      const watched = Array.isArray(studentData.watchedLessons) ? studentData.watchedLessons : [];
+      const passed = Array.isArray(studentData.passedExams) ? studentData.passedExams : [];
+
+      const pct = totalItems > 0
+        ? Math.min(100, Math.round(((watched.length + passed.length) / totalItems) * 100))
+        : 0;
+
+      document.getElementById("userName").textContent = studentData.name || "طالب";
+      document.getElementById("userAvatar").src = studentData.photo || "https://via.placeholder.com/40";
+      document.getElementById("userMeta").textContent = `${studentData.stage} • التقدم ${pct}%`;
+      document.getElementById("heroStage").textContent = studentData.stage;
+
+      document.getElementById("accStage").textContent = studentData.stage;
+      document.getElementById("accLessonsCount").textContent = `${watched.length}${totalLessons ? ` / ${totalLessons}` : ""}`;
+      document.getElementById("accExamsCount").textContent = `${passed.length}${totalExams ? ` / ${totalExams}` : ""}`;
+      document.getElementById("accProgressPct").textContent = `${pct}%`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+
+      const lessonsBox = document.getElementById("watchedLessonsList");
+      lessonsBox.innerHTML = watched.length
+        ? watched.map((l) => `<div class="manage-item"><span>✅ ${escapeHtml(l.title || l)}</span></div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.88rem;">لم تشاهد أي محاضرة بعد.</p>`;
+
+      const examsBox = document.getElementById("passedExamsList");
+      examsBox.innerHTML = passed.length
+        ? passed.map((e) => `<div class="manage-item"><span>🏆 ${escapeHtml(e.title || e)}</span></div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.88rem;">لم تجتز أي اختبار بعد.</p>`;
+    }
+
+    async function markLessonWatched(title) {
+      if (!currentUser) return;
+      const exists = (studentData?.watchedLessons || []).some((x) => (x.title || x) === title);
+      if (exists) return;
+      const ref = doc(db, "students", currentUser.uid);
+      await updateDoc(ref, {
+        watchedLessons: arrayUnion({ title, watchedAt: Date.now() })
+      });
+    }
+
+    async function markExamPassed(title) {
+      if (!currentUser) return;
+      const exists = (studentData?.passedExams || []).some((x) => (x.title || x) === title);
+      if (exists) return;
+      const ref = doc(db, "students", currentUser.uid);
+      await updateDoc(ref, {
+        passedExams: arrayUnion({ title, passedAt: Date.now() })
+      });
     }
 
     function renderAnnouncements(list) {
@@ -729,17 +866,32 @@
     function renderCourses(list) {
       const box = document.getElementById("coursesList");
       if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">سيتم إضافة الكورسات قريباً.</p></div>`;
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">سيتم إضافة المحاضرات قريباً.</p></div>`;
         return;
       }
-      box.innerHTML = list.map((c) => `
-        <div class="card">
-          <span class="badge">كورس / درس</span>
-          <h3>${escapeHtml(c.title)}</h3>
-          <p style="color:var(--muted); margin-bottom:12px;">${escapeHtml(c.desc || "")}</p>
-          ${c.url ? `<a class="btn btn-primary btn-block" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح الدرس</a>` : ""}
-        </div>
-      `).join("");
+      const watchedSet = new Set((studentData?.watchedLessons || []).map((x) => x.title || x));
+
+      box.innerHTML = list.map((c) => {
+        const done = watchedSet.has(c.title);
+        return `
+          <div class="card">
+            <span class="badge ${done ? "done" : ""}">${done ? "تمت المشاهدة" : "محاضرة"}</span>
+            <h3>${escapeHtml(c.title)}</h3>
+            <p style="color:var(--muted);">${escapeHtml(c.desc || "")}</p>
+            <div class="card-actions">
+              ${c.url ? `<a class="btn btn-primary btn-block watch-link" data-title="${escapeHtml(c.title)}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح المحاضرة</a>` : ""}
+              <button class="btn btn-soft btn-block watch-btn" data-title="${escapeHtml(c.title)}">${done ? "مسجلة في تقدمك" : "تأكيد إني شاهدتها"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".watch-link").forEach((a) => {
+        a.addEventListener("click", () => markLessonWatched(a.dataset.title));
+      });
+      box.querySelectorAll(".watch-btn").forEach((b) => {
+        b.addEventListener("click", () => markLessonWatched(b.dataset.title));
+      });
     }
 
     function renderExams(list) {
@@ -748,13 +900,25 @@
         box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد اختبارات حالياً.</p></div>`;
         return;
       }
-      box.innerHTML = list.map((e) => `
-        <div class="card">
-          <span class="badge">اختبار</span>
-          <h3>${escapeHtml(e.title)}</h3>
-          <a class="btn btn-gold btn-block" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">ابدأ الاختبار</a>
-        </div>
-      `).join("");
+      const passedSet = new Set((studentData?.passedExams || []).map((x) => x.title || x));
+
+      box.innerHTML = list.map((e) => {
+        const done = passedSet.has(e.title);
+        return `
+          <div class="card">
+            <span class="badge ${done ? "done" : ""}">${done ? "تم الاجتياز" : "اختبار"}</span>
+            <h3>${escapeHtml(e.title)}</h3>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-block" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">ابدأ الاختبار</a>
+              <button class="btn btn-soft btn-block pass-btn" data-title="${escapeHtml(e.title)}">${done ? "مسجل كناجح" : "تسجيل إني عدّيت الاختبار"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".pass-btn").forEach((b) => {
+        b.addEventListener("click", () => markExamPassed(b.dataset.title));
+      });
     }
 
     function renderForum(list) {
@@ -765,7 +929,7 @@
       }
       box.innerHTML = list.slice().reverse().map((p) => `
         <div class="card">
-          <strong style="color:var(--primary);">${escapeHtml(p.author)}</strong>
+          <strong style="color:var(--navy);">${escapeHtml(p.author)}</strong>
           <p style="margin-top:6px; line-height:1.7;">${escapeHtml(p.text)}</p>
         </div>
       `).join("");
@@ -779,7 +943,7 @@
 
       const rows = [
         ...(stageObj.announcements || []).map((item, idx) => ({ field: "announcements", idx, label: `إعلان: ${item.title || ""}` })),
-        ...(stageObj.courses || []).map((item, idx) => ({ field: "courses", idx, label: `كورس: ${item.title || ""}` })),
+        ...(stageObj.courses || []).map((item, idx) => ({ field: "courses", idx, label: `محاضرة: ${item.title || ""}` })),
         ...(stageObj.exams || []).map((item, idx) => ({ field: "exams", idx, label: `اختبار: ${item.title || ""}` })),
         ...(stageObj.forumPosts || []).map((item, idx) => ({ field: "forumPosts", idx, label: `سؤال (${item.author || ""}): ${item.text || ""}` }))
       ];
@@ -831,9 +995,7 @@
     const adminLock = document.getElementById("adminLock");
     const adminPanel = document.getElementById("adminPanel");
 
-    document.getElementById("stealthDot").addEventListener("click", () => {
-      adminModal.classList.add("open");
-    });
+    document.getElementById("stealthDot").addEventListener("click", () => adminModal.classList.add("open"));
     document.getElementById("closeAdminLock").onclick = () => adminModal.classList.remove("open");
     document.getElementById("closeAdminPanel").onclick = () => adminModal.classList.remove("open");
 
@@ -888,7 +1050,7 @@
       document.getElementById("courseGalleryFile").value = "";
       document.getElementById("coursePreviewBox").classList.remove("active");
       document.getElementById("coursePreviewBox").innerHTML = "";
-      alert("تمت إضافة الكورس بنجاح");
+      alert("تمت إضافة المحاضرة بنجاح");
     });
 
     document.getElementById("addExamBtn").addEventListener("click", async () => {
