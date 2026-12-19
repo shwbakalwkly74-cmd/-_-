@@ -269,6 +269,7 @@
     }
     .badge.done { background: #dbeafe; color: #1d4ed8; }
     .badge.locked { background: #fee2e2; color: var(--danger); }
+    .badge.progress { background: #fef3c7; color: #92400e; }
 
     .card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
@@ -336,6 +337,15 @@
       border-top: 5px solid var(--blue);
     }
     .modal h3 { color: var(--navy); margin-bottom: 12px; }
+
+    .player-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 12px;
+      background: #0b1926;
+      display: block;
+    }
 
     .manage-item {
       border: 1px solid var(--border);
@@ -446,10 +456,23 @@
       <p id="unlockLessonTitle" style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;"></p>
       <input id="lessonCodeInput" type="text" placeholder="أدخل الكود السري للمحاضرة" />
       <div style="display:flex; gap:8px;">
-        <button id="confirmLessonCodeBtn" class="btn btn-primary" style="flex:1;">تأكيد وفتح المحاضرة</button>
+        <button id="confirmLessonCodeBtn" class="btn btn-primary" style="flex:1;">تأكيد وتشغيل المحاضرة</button>
         <button id="cancelUnlockLessonBtn" class="btn btn-outline">إلغاء</button>
       </div>
       <p id="unlockLessonErr" style="color:var(--danger); font-size:0.84rem; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="playerModal" class="modal-backdrop">
+    <div class="modal" style="max-width:820px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <h3 id="playerTitle" style="margin-bottom:0;">مشغّل المحاضرة</h3>
+        <button id="closePlayerModalBtn" class="btn btn-outline" style="padding:6px 12px;">إغلاق</button>
+      </div>
+      <div id="playerContainer" style="margin-bottom:12px;"></div>
+      <p id="playerStatus" style="color:var(--muted); font-size:0.9rem;">
+        الفيديو يعمل داخل المنصة؛ لن تُسجَّل «تمت المشاهدة» إلا بعد انتهاء المحاضرة للآخر.
+      </p>
     </div>
   </div>
 
@@ -608,7 +631,7 @@
 
       <div id="adminPanel" style="display:none;">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-          اختيار الصور والفيديوهات من المعرض للمعاينة والشكل فوراً، والبيانات النصية والروابط تُحفظ لحظياً في Firestore.
+          اكتب رابط YouTube أو Google Drive أو ملف فيديو مباشر (mp4/webm) ليشتغل داخل المنصة للطلاب. معاينة المعرض محلية فقط ولا تُرفع لـ Firestore.
         </p>
 
         <select id="adminStage">
@@ -626,7 +649,7 @@
         <textarea id="annBody" rows="2" placeholder="تفاصيل الإعلان"></textarea>
         <div class="media-row">
           <input id="annImg" type="text" placeholder="رابط صورة اختياري (https://...)" />
-          <label class="file-label" for="annGalleryFile">صورة من المعرض</label>
+          <label class="file-label" for="annGalleryFile">معاينة صورة من المعرض</label>
           <input id="annGalleryFile" type="file" accept="image/*" style="display:none;" />
         </div>
         <div id="annPreviewBox" class="preview-box"></div>
@@ -637,8 +660,8 @@
         <input id="courseTitle" placeholder="اسم الكورس أو المحاضرة" />
         <input id="courseDesc" placeholder="وصف مختصر" />
         <div class="media-row">
-          <input id="courseUrl" type="text" placeholder="رابط الفيديو أو الملف (https://...)" />
-          <label class="file-label" for="courseGalleryFile">فيديو من المعرض</label>
+          <input id="courseUrl" type="text" placeholder="رابط YouTube أو Drive أو mp4 (https://...)" />
+          <label class="file-label" for="courseGalleryFile">معاينة فيديو من المعرض</label>
           <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
         </div>
         <input id="courseCode" type="text" placeholder="كود سري للمحاضرة (اختياري - اتركه فارغاً للمتاح للجميع)" />
@@ -709,11 +732,15 @@
     let pendingUnlockCourse = null;
     let pendingCodeEdit = null;
 
+    let ytPlayerInstance = null;
+    let ytFallbackTimer = null;
+
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
     const stageModal = document.getElementById("stageModal");
     const profileModal = document.getElementById("profileModal");
     const unlockLessonModal = document.getElementById("unlockLessonModal");
+    const playerModal = document.getElementById("playerModal");
     const editCodeModal = document.getElementById("editCodeModal");
     const sidebar = document.getElementById("sidebar");
     const adminStageSelect = document.getElementById("adminStage");
@@ -744,6 +771,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      cleanupPlayer();
       if (unsubscribeContent) unsubscribeContent();
       if (unsubscribeStudent) unsubscribeStudent();
       await signOut(auth);
@@ -889,7 +917,7 @@
 
       const lessonsHtml = watched.length
         ? watched.map((l) => `<div class="manage-item"><span>${escapeHtml(l.title || l)}</span></div>`).join("")
-        : `<p style="color:var(--muted); font-size:0.88rem;">لم تشاهد أي محاضرة بعد.</p>`;
+        : `<p style="color:var(--muted); font-size:0.88rem;">لم تشاهد أي محاضرة حتى النهاية بعد.</p>`;
 
       const examsHtml = passed.length
         ? passed.map((e) => `<div class="manage-item"><span>${escapeHtml(e.title || e)}</span></div>`).join("")
@@ -930,6 +958,149 @@
       });
     }
 
+    function extractYouTubeId(url = "") {
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function extractDrivePreviewUrl(url = "") {
+      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+      const m2 = url.match(/[?&]id=([^&]+)/);
+      if (url.includes("drive.google.com") && m2) return `https://drive.google.com/file/d/${m2[1]}/preview`;
+      return "";
+    }
+
+    function cleanupPlayer() {
+      if (ytFallbackTimer) {
+        clearTimeout(ytFallbackTimer);
+        ytFallbackTimer = null;
+      }
+      if (ytPlayerInstance && typeof ytPlayerInstance.destroy === "function") {
+        try { ytPlayerInstance.destroy(); } catch (_) {}
+        ytPlayerInstance = null;
+      }
+      const container = document.getElementById("playerContainer");
+      if (container) container.innerHTML = "";
+    }
+
+    function openLessonPlayer(course) {
+      cleanupPlayer();
+      const container = document.getElementById("playerContainer");
+      const status = document.getElementById("playerStatus");
+      document.getElementById("playerTitle").textContent = course.title || "محاضرة";
+      playerModal.classList.add("open");
+
+      const rawUrl = (course.url || "").trim();
+      if (!rawUrl || rawUrl.startsWith("blob:")) {
+        status.textContent = "رابط الفيديو غير متاح للطلاب؛ يجب وضع رابط YouTube أو Drive أو ملف فيديو مباشر من لوحة التحكم.";
+        return;
+      }
+
+      const ytId = extractYouTubeId(rawUrl);
+      if (ytId) {
+        status.textContent = "جاري تشغيل المحاضرة داخل المنصة — لن تُسجَّل «تمت المشاهدة» إلا بعد انتهاء الفيديو للآخر.";
+        const mountId = "ytMount_" + Date.now();
+        container.innerHTML = `<div id="${mountId}" class="player-frame"></div>`;
+
+        const renderDirectEmbedFallback = () => {
+          if (ytPlayerInstance) return;
+          container.innerHTML = `
+            <iframe
+              class="player-frame"
+              src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          `;
+        };
+
+        const initYT = () => {
+          try {
+            ytPlayerInstance = new window.YT.Player(mountId, {
+              videoId: ytId,
+              width: "100%",
+              height: "100%",
+              playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+              events: {
+                onReady: () => {
+                  if (ytFallbackTimer) {
+                    clearTimeout(ytFallbackTimer);
+                    ytFallbackTimer = null;
+                  }
+                },
+                onStateChange: async (ev) => {
+                  if (ev.data === window.YT.PlayerState.ENDED) {
+                    await markLessonWatched(course.title);
+                    status.textContent = "تمت مشاهدة المحاضرة بالكامل وتسجيلها في تقدمك.";
+                  }
+                },
+                onError: () => {
+                  ytPlayerInstance = null;
+                  renderDirectEmbedFallback();
+                }
+              }
+            });
+          } catch (_) {
+            renderDirectEmbedFallback();
+          }
+        };
+
+        ytFallbackTimer = setTimeout(renderDirectEmbedFallback, 3500);
+
+        if (window.YT && window.YT.Player) {
+          initYT();
+        } else {
+          if (!document.getElementById("ytIframeApiScript")) {
+            const tag = document.createElement("script");
+            tag.id = "ytIframeApiScript";
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+          }
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === "function") prevReady();
+            initYT();
+          };
+        }
+        return;
+      }
+
+      const drivePreview = extractDrivePreviewUrl(rawUrl);
+      if (drivePreview) {
+        status.textContent = "الفيديو يعمل داخل المنصة عبر Google Drive.";
+        container.innerHTML = `<iframe class="player-frame" src="${escapeHtml(drivePreview)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        return;
+      }
+
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(rawUrl)) {
+        status.textContent = "شغّل الفيديو حتى النهاية ليتم تسجيله تلقائياً كـ «تمت المشاهدة».";
+        container.innerHTML = `<video id="directLessonVideo" class="player-frame" controls playsinline src="${escapeHtml(rawUrl)}"></video>`;
+        const vid = document.getElementById("directLessonVideo");
+        let maxRatio = 0;
+        vid.addEventListener("timeupdate", () => {
+          if (vid.duration > 0) {
+            maxRatio = Math.max(maxRatio, vid.currentTime / vid.duration);
+          }
+        });
+        vid.addEventListener("ended", async () => {
+          if (maxRatio >= 0.9 || vid.currentTime >= vid.duration - 1) {
+            await markLessonWatched(course.title);
+            status.textContent = "تمت مشاهدة المحاضرة بالكامل وتسجيلها في تقدمك.";
+          }
+        });
+        return;
+      }
+
+      status.textContent = "الفيديو معروض داخل المنصة.";
+      container.innerHTML = `<iframe class="player-frame" src="${escapeHtml(rawUrl)}" allowfullscreen></iframe>`;
+    }
+
+    document.getElementById("closePlayerModalBtn").addEventListener("click", () => {
+      cleanupPlayer();
+      playerModal.classList.remove("open");
+    });
+
     function renderAnnouncements(list) {
       const box = document.getElementById("announcementsList");
       if (!list.length) {
@@ -959,21 +1130,20 @@
         const done = watchedSet.has(c.title);
         const hasCode = Boolean((c.code || "").trim());
         const isUnlocked = !hasCode || unlockedSet.has(c.title);
+        const badgeClass = !isUnlocked ? "locked" : done ? "done" : hasCode ? "progress" : "";
+        const badgeText = !isUnlocked ? "مقفولة بكود" : done ? "تمت المشاهدة" : hasCode ? "مفتوحة - قيد المشاهدة" : "محاضرة";
 
         return `
           <div class="card">
-            <span class="badge ${!isUnlocked ? "locked" : done ? "done" : ""}">
-              ${!isUnlocked ? "مقفولة بكود" : done ? "تمت المشاهدة" : "محاضرة"}
-            </span>
+            <span class="badge ${badgeClass}">${badgeText}</span>
             <h3>${escapeHtml(c.title)}</h3>
             <p style="color:var(--muted);">${escapeHtml(c.desc || "")}</p>
             <div class="card-actions">
               ${!isUnlocked
                 ? `<button class="btn btn-primary btn-block unlock-btn" data-idx="${idx}">إدخال الكود السري</button>`
-                : `
-                  ${c.url ? `<a class="btn btn-primary btn-block watch-link" data-title="${escapeHtml(c.title)}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح المحاضرة</a>` : ""}
-                  <button class="btn btn-soft btn-block watch-btn" data-title="${escapeHtml(c.title)}">${done ? "مسجلة في تقدمك" : "تأكيد إني شاهدتها"}</button>
-                `
+                : c.url
+                  ? `<button class="btn btn-primary btn-block play-lesson-btn" data-idx="${idx}">${done ? "إعادة مشاهدة المحاضرة" : "تشغيل المحاضرة"}</button>`
+                  : `<p style="color:var(--muted); font-size:0.85rem;">لا يوجد رابط فيديو مرفق.</p>`
               }
             </div>
           </div>
@@ -992,11 +1162,11 @@
         });
       });
 
-      box.querySelectorAll(".watch-link").forEach((a) => {
-        a.addEventListener("click", () => markLessonWatched(a.dataset.title));
-      });
-      box.querySelectorAll(".watch-btn").forEach((b) => {
-        b.addEventListener("click", () => markLessonWatched(b.dataset.title));
+      box.querySelectorAll(".play-lesson-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const course = list[Number(btn.dataset.idx)];
+          if (course) openLessonPlayer(course);
+        });
       });
     }
 
@@ -1013,15 +1183,15 @@
         document.getElementById("unlockLessonErr").textContent = "الكود السري غير صحيح.";
         return;
       }
+
+      const course = pendingUnlockCourse;
       await updateDoc(doc(db, "students", currentUser.uid), {
-        unlockedLessons: arrayUnion(pendingUnlockCourse.title)
+        unlockedLessons: arrayUnion(course.title)
       });
-      await markLessonWatched(pendingUnlockCourse.title);
-      if (pendingUnlockCourse.url) {
-        window.open(pendingUnlockCourse.url, "_blank", "noopener");
-      }
+
       pendingUnlockCourse = null;
       unlockLessonModal.classList.remove("open");
+      openLessonPlayer(course);
     });
 
     function renderExams(list) {
