@@ -259,6 +259,37 @@
       background: #0b1926;
       display: block;
     }
+    .course-embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+      border: 1px solid var(--border);
+      background: #0b1926;
+    }
+    .course-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .course-fallback {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .course-fallback a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: underline;
+    }
     .badge {
       display: inline-block;
       background: var(--blue-soft);
@@ -655,7 +686,7 @@
         <input id="courseTitle" placeholder="اسم المحاضرة" />
         <input id="courseDesc" placeholder="وصف مختصر" />
         <div class="media-row">
-          <input id="courseUrl" type="text" placeholder="رابط فيديو مباشر (https://...)" />
+          <input id="courseUrl" type="text" placeholder="رابط فيديو (Google Drive أو YouTube أو مباشر)" />
           <label class="file-label" for="courseGalleryFile">رفع فيديو من المعرض</label>
           <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
         </div>
@@ -966,6 +997,45 @@
         .replace(/"/g, "&quot;");
     }
 
+    function extractDriveId(raw = "") {
+      const url = String(raw || "").trim();
+      if (!url) return "";
+      let m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m && url.includes("drive.google.com")) return m[1];
+      return "";
+    }
+
+    function resolveCourseMedia(rawUrl = "") {
+      const url = String(rawUrl || "").trim();
+      if (!url) return { kind: "none", src: "", raw: "" };
+
+      const driveId = extractDriveId(url);
+      if (driveId) {
+        return {
+          kind: "iframe",
+          src: `https://drive.google.com/file/d/${driveId}/preview`,
+          raw: url
+        };
+      }
+
+      const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
+      if (yt) {
+        return {
+          kind: "iframe",
+          src: `https://www.youtube.com/embed/${yt[1]}?rel=0`,
+          raw: url
+        };
+      }
+
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        return { kind: "video", src: url, raw: url };
+      }
+
+      return { kind: "iframe", src: url, raw: url };
+    }
+
     function renderStageLists() {
       if (!studentData) return;
       const stageObj = allStageContent[studentData.stage] || {
@@ -1095,25 +1165,50 @@
 
       box.innerHTML = list.map((c, idx) => {
         const done = watchedSet.has(c.title);
+        const media = resolveCourseMedia(c.url || "");
+        let mediaHtml = `<p style="color:var(--muted); font-size:0.85rem; margin-top:8px;">لا يوجد فيديو مرفق.</p>`;
+
+        if (media.kind === "video") {
+          mediaHtml = `<video class="course-video" controls playsinline preload="metadata" src="${escapeHtml(media.src)}" data-idx="${idx}"></video>`;
+        } else if (media.kind === "iframe") {
+          mediaHtml = `
+            <div class="course-embed-wrap">
+              <iframe
+                src="${escapeHtml(media.src)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+            <div class="course-fallback">
+              <span>لو المعالجة لسه شغالة:</span>
+              <a href="${escapeHtml(media.raw)}" target="_blank" rel="noopener noreferrer" class="course-ext-link" data-idx="${idx}">فتح المحاضرة</a>
+            </div>
+          `;
+        }
+
         return `
           <div class="card">
             <span class="badge ${done ? "done" : ""}">${done ? "مفتوحة" : "محاضرة"}</span>
             <h3>${escapeHtml(c.title)}</h3>
             <p style="color:var(--muted);">${escapeHtml(c.desc || "")}</p>
-            ${c.url
-              ? `<video class="course-video" controls playsinline preload="metadata" src="${escapeHtml(c.url)}" data-idx="${idx}"></video>`
-              : `<p style="color:var(--muted); font-size:0.85rem; margin-top:8px;">لا يوجد فيديو مرفق.</p>`
-            }
+            ${mediaHtml}
           </div>
         `;
       }).join("");
 
       box.querySelectorAll(".course-video").forEach((vid) => {
-        const onPlay = () => {
+        vid.addEventListener("play", () => {
           const course = list[Number(vid.dataset.idx)];
           if (course) recordLessonOpen(course.title);
-        };
-        vid.addEventListener("play", onPlay, { once: true });
+        }, { once: true });
+      });
+
+      box.querySelectorAll(".course-ext-link").forEach((lnk) => {
+        lnk.addEventListener("click", () => {
+          const course = list[Number(lnk.dataset.idx)];
+          if (course) recordLessonOpen(course.title);
+        }, { once: true });
       });
     }
 
