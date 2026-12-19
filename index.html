@@ -268,6 +268,7 @@
       margin-bottom: 8px;
     }
     .badge.done { background: #dbeafe; color: #1d4ed8; }
+    .badge.locked { background: #fee2e2; color: var(--danger); }
 
     .card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
@@ -346,6 +347,7 @@
       justify-content: space-between;
       gap: 10px;
       background: var(--ice);
+      flex-wrap: wrap;
     }
     .manage-item span { font-size: 0.88rem; font-weight: 600; }
 
@@ -435,6 +437,37 @@
       <div id="modalWatchedList" style="margin-bottom:12px;"></div>
       <h4 style="color:var(--navy); margin-bottom:6px;">الاختبارات المجتازة</h4>
       <div id="modalPassedList"></div>
+    </div>
+  </div>
+
+  <div id="unlockLessonModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <h3>فتح المحاضرة بالكود السري</h3>
+      <p id="unlockLessonTitle" style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;"></p>
+      <input id="lessonCodeInput" type="text" placeholder="أدخل الكود السري للمحاضرة" />
+      <div style="display:flex; gap:8px;">
+        <button id="confirmLessonCodeBtn" class="btn btn-primary" style="flex:1;">تأكيد وفتح المحاضرة</button>
+        <button id="cancelUnlockLessonBtn" class="btn btn-outline">إلغاء</button>
+      </div>
+      <p id="unlockLessonErr" style="color:var(--danger); font-size:0.84rem; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="editCodeModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <h3>تعديل الكود السري للمحاضرة</h3>
+      <p id="editCodeCourseTitle" style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;"></p>
+      <input id="oldCodeInput" type="password" placeholder="اكتب الكود الحالي (الأساسي)" />
+      <input id="newCodeInput" type="text" placeholder="اكتب الكود الجديد (أو اتركه فارغاً لإلغاء القفل)" />
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        <input id="resetUnlockedChk" type="checkbox" checked style="width:auto; margin:0;" />
+        إلغاء صلاحية الطلاب السابقين على هذه المحاضرة
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button id="saveNewCodeBtn" class="btn btn-primary" style="flex:1;">حفظ الكود الجديد</button>
+        <button id="cancelEditCodeBtn" class="btn btn-outline">إلغاء</button>
+      </div>
+      <p id="editCodeErr" style="color:var(--danger); font-size:0.84rem; margin-top:8px;"></p>
     </div>
   </div>
 
@@ -608,6 +641,7 @@
           <label class="file-label" for="courseGalleryFile">فيديو من المعرض</label>
           <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
         </div>
+        <input id="courseCode" type="text" placeholder="كود سري للمحاضرة (اختياري - اتركه فارغاً للمتاح للجميع)" />
         <div id="coursePreviewBox" class="preview-box"></div>
         <button id="addCourseBtn" class="btn btn-primary btn-block">إضافة المحاضرة</button>
 
@@ -618,7 +652,7 @@
         <button id="addExamBtn" class="btn btn-primary btn-block">إضافة الاختبار</button>
 
         <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--navy); margin-bottom:8px;">إدارة وحذف عناصر المرحلة المختارة</h4>
+        <h4 style="color:var(--navy); margin-bottom:8px;">إدارة وتعديل وحذف عناصر المرحلة المختارة</h4>
         <div id="adminManageList"></div>
 
         <button id="closeAdminPanel" class="btn btn-outline btn-block" style="margin-top:14px;">إغلاق اللوحة</button>
@@ -639,6 +673,8 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
+      collection,
       setDoc,
       updateDoc,
       arrayUnion,
@@ -670,11 +706,15 @@
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
+    let pendingUnlockCourse = null;
+    let pendingCodeEdit = null;
 
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
     const stageModal = document.getElementById("stageModal");
     const profileModal = document.getElementById("profileModal");
+    const unlockLessonModal = document.getElementById("unlockLessonModal");
+    const editCodeModal = document.getElementById("editCodeModal");
     const sidebar = document.getElementById("sidebar");
     const adminStageSelect = document.getElementById("adminStage");
 
@@ -756,7 +796,8 @@
             photo: user.photoURL || "",
             stage,
             watchedLessons: [],
-            passedExams: []
+            passedExams: [],
+            unlockedLessons: []
           };
           await setDoc(studentRef, payload, { merge: true });
           studentData = payload;
@@ -767,6 +808,7 @@
         studentData = {
           watchedLessons: [],
           passedExams: [],
+          unlockedLessons: [],
           ...snap.data()
         };
         initPlatform();
@@ -782,7 +824,7 @@
       if (unsubscribeStudent) unsubscribeStudent();
       unsubscribeStudent = onSnapshot(studentRef, (snap) => {
         if (!snap.exists()) return;
-        studentData = { watchedLessons: [], passedExams: [], ...snap.data() };
+        studentData = { watchedLessons: [], passedExams: [], unlockedLessons: [], ...snap.data() };
         renderAccountAndProgress();
         renderStageLists();
       });
@@ -911,21 +953,44 @@
         return;
       }
       const watchedSet = new Set((studentData?.watchedLessons || []).map((x) => x.title || x));
+      const unlockedSet = new Set(studentData?.unlockedLessons || []);
 
-      box.innerHTML = list.map((c) => {
+      box.innerHTML = list.map((c, idx) => {
         const done = watchedSet.has(c.title);
+        const hasCode = Boolean((c.code || "").trim());
+        const isUnlocked = !hasCode || unlockedSet.has(c.title);
+
         return `
           <div class="card">
-            <span class="badge ${done ? "done" : ""}">${done ? "تمت المشاهدة" : "محاضرة"}</span>
+            <span class="badge ${!isUnlocked ? "locked" : done ? "done" : ""}">
+              ${!isUnlocked ? "مقفولة بكود" : done ? "تمت المشاهدة" : "محاضرة"}
+            </span>
             <h3>${escapeHtml(c.title)}</h3>
             <p style="color:var(--muted);">${escapeHtml(c.desc || "")}</p>
             <div class="card-actions">
-              ${c.url ? `<a class="btn btn-primary btn-block watch-link" data-title="${escapeHtml(c.title)}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح المحاضرة</a>` : ""}
-              <button class="btn btn-soft btn-block watch-btn" data-title="${escapeHtml(c.title)}">${done ? "مسجلة في تقدمك" : "تأكيد إني شاهدتها"}</button>
+              ${!isUnlocked
+                ? `<button class="btn btn-primary btn-block unlock-btn" data-idx="${idx}">إدخال الكود السري</button>`
+                : `
+                  ${c.url ? `<a class="btn btn-primary btn-block watch-link" data-title="${escapeHtml(c.title)}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">فتح المحاضرة</a>` : ""}
+                  <button class="btn btn-soft btn-block watch-btn" data-title="${escapeHtml(c.title)}">${done ? "مسجلة في تقدمك" : "تأكيد إني شاهدتها"}</button>
+                `
+              }
             </div>
           </div>
         `;
       }).join("");
+
+      box.querySelectorAll(".unlock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const course = list[Number(btn.dataset.idx)];
+          if (!course) return;
+          pendingUnlockCourse = course;
+          document.getElementById("unlockLessonTitle").textContent = `المحاضرة: ${course.title}`;
+          document.getElementById("lessonCodeInput").value = "";
+          document.getElementById("unlockLessonErr").textContent = "";
+          unlockLessonModal.classList.add("open");
+        });
+      });
 
       box.querySelectorAll(".watch-link").forEach((a) => {
         a.addEventListener("click", () => markLessonWatched(a.dataset.title));
@@ -934,6 +999,30 @@
         b.addEventListener("click", () => markLessonWatched(b.dataset.title));
       });
     }
+
+    document.getElementById("cancelUnlockLessonBtn").addEventListener("click", () => {
+      pendingUnlockCourse = null;
+      unlockLessonModal.classList.remove("open");
+    });
+
+    document.getElementById("confirmLessonCodeBtn").addEventListener("click", async () => {
+      if (!pendingUnlockCourse || !currentUser) return;
+      const entered = document.getElementById("lessonCodeInput").value.trim();
+      const expected = (pendingUnlockCourse.code || "").trim();
+      if (entered !== expected) {
+        document.getElementById("unlockLessonErr").textContent = "الكود السري غير صحيح.";
+        return;
+      }
+      await updateDoc(doc(db, "students", currentUser.uid), {
+        unlockedLessons: arrayUnion(pendingUnlockCourse.title)
+      });
+      await markLessonWatched(pendingUnlockCourse.title);
+      if (pendingUnlockCourse.url) {
+        window.open(pendingUnlockCourse.url, "_blank", "noopener");
+      }
+      pendingUnlockCourse = null;
+      unlockLessonModal.classList.remove("open");
+    });
 
     function renderExams(list) {
       const box = document.getElementById("examsList");
@@ -976,6 +1065,56 @@
       `).join("");
     }
 
+    function openEditCodeModal(stage, idx) {
+      const course = allStageContent[stage]?.courses?.[idx];
+      if (!course) return;
+      pendingCodeEdit = { stage, idx, currentCode: (course.code || "").trim() };
+      document.getElementById("editCodeCourseTitle").textContent = `المحاضرة: ${course.title}`;
+      document.getElementById("oldCodeInput").value = "";
+      document.getElementById("newCodeInput").value = "";
+      document.getElementById("editCodeErr").textContent = "";
+      editCodeModal.classList.add("open");
+    }
+
+    document.getElementById("cancelEditCodeBtn").onclick = () => {
+      pendingCodeEdit = null;
+      editCodeModal.classList.remove("open");
+    };
+
+    document.getElementById("saveNewCodeBtn").onclick = async () => {
+      if (!pendingCodeEdit) return;
+      const { stage, idx, currentCode } = pendingCodeEdit;
+      const enteredOld = document.getElementById("oldCodeInput").value.trim();
+      const nextCode = document.getElementById("newCodeInput").value.trim();
+      const resetStudents = document.getElementById("resetUnlockedChk").checked;
+
+      if (currentCode && enteredOld !== currentCode) {
+        document.getElementById("editCodeErr").textContent = "الكود الحالي غير صحيح.";
+        return;
+      }
+
+      const courses = [...(allStageContent[stage]?.courses || [])];
+      if (!courses[idx]) return;
+      courses[idx] = { ...courses[idx], code: nextCode };
+
+      await setDoc(doc(db, "platform", "stageContent"), { [stage]: { courses } }, { merge: true });
+
+      if (resetStudents) {
+        const snap = await getDocs(collection(db, "students"));
+        const title = courses[idx].title;
+        await Promise.all(snap.docs.map(async (d) => {
+          const unlocked = d.data().unlockedLessons || [];
+          if (unlocked.includes(title)) {
+            await updateDoc(d.ref, { unlockedLessons: unlocked.filter((x) => x !== title) });
+          }
+        }));
+      }
+
+      pendingCodeEdit = null;
+      editCodeModal.classList.remove("open");
+      alert("تم تحديث الكود السري بنجاح");
+    };
+
     function renderAdminManageList() {
       const box = document.getElementById("adminManageList");
       if (!box) return;
@@ -984,7 +1123,12 @@
 
       const rows = [
         ...(stageObj.announcements || []).map((item, idx) => ({ field: "announcements", idx, label: `إعلان: ${item.title || ""}` })),
-        ...(stageObj.courses || []).map((item, idx) => ({ field: "courses", idx, label: `محاضرة: ${item.title || ""}` })),
+        ...(stageObj.courses || []).map((item, idx) => ({
+          field: "courses",
+          idx,
+          label: `محاضرة: ${item.title || ""} ${item.code ? "(مقفولة بكود)" : "(مفتوحة)"}`,
+          canEditCode: true
+        })),
         ...(stageObj.exams || []).map((item, idx) => ({ field: "exams", idx, label: `اختبار: ${item.title || ""}` })),
         ...(stageObj.forumPosts || []).map((item, idx) => ({ field: "forumPosts", idx, label: `سؤال (${item.author || ""}): ${item.text || ""}` }))
       ];
@@ -997,9 +1141,16 @@
       box.innerHTML = rows.map((r) => `
         <div class="manage-item">
           <span>${escapeHtml(r.label)}</span>
-          <button class="btn btn-danger" data-del-field="${r.field}" data-del-idx="${r.idx}">حذف</button>
+          <div style="display:flex; gap:6px;">
+            ${r.canEditCode ? `<button class="btn btn-soft" style="padding:6px 10px; font-size:0.8rem;" data-edit-idx="${r.idx}">تعديل الكود</button>` : ""}
+            <button class="btn btn-danger" data-del-field="${r.field}" data-del-idx="${r.idx}">حذف</button>
+          </div>
         </div>
       `).join("");
+
+      box.querySelectorAll("[data-edit-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => openEditCodeModal(stage, Number(btn.dataset.editIdx)));
+      });
 
       box.querySelectorAll("[data-del-field]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -1078,16 +1229,18 @@
       const title = document.getElementById("courseTitle").value.trim();
       const desc = document.getElementById("courseDesc").value.trim();
       const url = document.getElementById("courseUrl").value.trim();
+      const code = document.getElementById("courseCode").value.trim();
       if (!title) return;
 
       const ref = doc(db, "platform", "stageContent");
       await setDoc(ref, {}, { merge: true });
       await updateDoc(ref, {
-        [`${stage}.courses`]: arrayUnion({ title, desc, url, createdAt: Date.now() })
+        [`${stage}.courses`]: arrayUnion({ title, desc, url, code, createdAt: Date.now() })
       });
       document.getElementById("courseTitle").value = "";
       document.getElementById("courseDesc").value = "";
       document.getElementById("courseUrl").value = "";
+      document.getElementById("courseCode").value = "";
       document.getElementById("courseGalleryFile").value = "";
       document.getElementById("coursePreviewBox").classList.remove("active");
       document.getElementById("coursePreviewBox").innerHTML = "";
