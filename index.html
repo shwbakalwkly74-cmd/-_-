@@ -217,7 +217,7 @@
       padding: 16px;
     }
     .stat-box small { color: var(--muted); font-size: 0.82rem; display: block; }
-    .stat-box strong { color: var(--navy); font-size: 1.5rem; font-weight: 800; }
+    .stat-box strong { color: var(--navy); font-size: 1.35rem; font-weight: 800; }
 
     .progress-track {
       width: 100%;
@@ -245,17 +245,18 @@
     .card h3 { color: var(--navy); margin-bottom: 8px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 16px;
     }
-    .banner-img, .video-preview {
+    .banner-img, .video-preview, .course-video {
       width: 100%;
-      max-height: 240px;
+      max-height: 250px;
       object-fit: cover;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin: 10px 0;
       border: 1px solid var(--border);
       background: #0b1926;
+      display: block;
     }
     .badge {
       display: inline-block;
@@ -269,7 +270,6 @@
     }
     .badge.done { background: #dbeafe; color: #1d4ed8; }
     .badge.locked { background: #fee2e2; color: var(--danger); }
-    .badge.progress { background: #fef3c7; color: #92400e; }
 
     .card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
@@ -331,21 +331,12 @@
       border-radius: 18px;
       padding: 24px;
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       border-top: 5px solid var(--blue);
     }
     .modal h3 { color: var(--navy); margin-bottom: 12px; }
-
-    .player-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border: 0;
-      border-radius: 12px;
-      background: #0b1926;
-      display: block;
-    }
 
     .manage-item {
       border: 1px solid var(--border);
@@ -360,6 +351,20 @@
       flex-wrap: wrap;
     }
     .manage-item span { font-size: 0.88rem; font-weight: 600; }
+
+    .info-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--ice);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
 
     #stealthDot {
       position: fixed;
@@ -398,7 +403,7 @@
       <div class="brand-sub">منصة مس مروة التعليمية للعلوم الشرعية</div>
       <p class="auth-note">
         مرحباً بك في منصتك التعليمية للعلوم الشرعية.<br />
-        سجّل دخولك بحساب Google أولاً، وبعدها ستختار مرحلتك الدراسية وتبدأ متابعة تقدمك.
+        سجّل دخولك بحساب Google أولاً، وبعدها ستختار مرحلتك الدراسية وتبدأ متابعة دروسك.
       </p>
       <button id="googleLoginBtn" class="btn btn-primary btn-block">تسجيل الدخول بحساب Google</button>
       <p id="authError" style="color:var(--danger); font-size:0.85rem; margin-top:12px;"></p>
@@ -426,10 +431,10 @@
   <div id="profileModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h3 style="margin-bottom:0;">ملف الحساب والتقدم</h3>
+        <h3 style="margin-bottom:0;">معلومات الحساب والتقدم</h3>
         <button id="closeProfileModal" class="btn btn-outline" style="padding:6px 12px;">إغلاق</button>
       </div>
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
         <img id="modalAvatar" src="" alt="" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid var(--blue);" />
         <div>
           <strong id="modalName" style="display:block; color:var(--navy);">الطالب</strong>
@@ -437,60 +442,20 @@
           <small id="modalStage" style="color:var(--blue); font-weight:700;"></small>
         </div>
       </div>
+      <div class="info-line">
+        <div>رقم الطالب: <strong id="modalStudentCode" dir="ltr">...</strong></div>
+        <button id="copyCodeModalBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.8rem;">نسخ رقم الطالب</button>
+      </div>
       <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
         <div class="stat-box"><small>المحاضرات</small><strong id="modalLessonsCount">0</strong></div>
         <div class="stat-box"><small>الاختبارات</small><strong id="modalExamsCount">0</strong></div>
         <div class="stat-box"><small>التقدم</small><strong id="modalPct">0%</strong></div>
       </div>
       <div class="progress-track"><div id="modalProgressBar" class="progress-fill"></div></div>
-      <h4 style="color:var(--navy); margin-bottom:6px;">المحاضرات المشاهدة</h4>
+      <h4 style="color:var(--navy); margin-bottom:6px;">المحاضرات المسجلة</h4>
       <div id="modalWatchedList" style="margin-bottom:12px;"></div>
       <h4 style="color:var(--navy); margin-bottom:6px;">الاختبارات المجتازة</h4>
       <div id="modalPassedList"></div>
-    </div>
-  </div>
-
-  <div id="unlockLessonModal" class="modal-backdrop">
-    <div class="modal" style="max-width:440px;">
-      <h3>فتح المحاضرة بالكود السري</h3>
-      <p id="unlockLessonTitle" style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;"></p>
-      <input id="lessonCodeInput" type="text" placeholder="أدخل الكود السري للمحاضرة" />
-      <div style="display:flex; gap:8px;">
-        <button id="confirmLessonCodeBtn" class="btn btn-primary" style="flex:1;">تأكيد وتشغيل المحاضرة</button>
-        <button id="cancelUnlockLessonBtn" class="btn btn-outline">إلغاء</button>
-      </div>
-      <p id="unlockLessonErr" style="color:var(--danger); font-size:0.84rem; margin-top:8px;"></p>
-    </div>
-  </div>
-
-  <div id="playerModal" class="modal-backdrop">
-    <div class="modal" style="max-width:820px;">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-        <h3 id="playerTitle" style="margin-bottom:0;">مشغّل المحاضرة</h3>
-        <button id="closePlayerModalBtn" class="btn btn-outline" style="padding:6px 12px;">إغلاق</button>
-      </div>
-      <div id="playerContainer" style="margin-bottom:12px;"></div>
-      <p id="playerStatus" style="color:var(--muted); font-size:0.9rem;">
-        الفيديو يعمل داخل المنصة؛ لن تُسجَّل «تمت المشاهدة» إلا بعد انتهاء المحاضرة للآخر.
-      </p>
-    </div>
-  </div>
-
-  <div id="editCodeModal" class="modal-backdrop">
-    <div class="modal" style="max-width:440px;">
-      <h3>تعديل الكود السري للمحاضرة</h3>
-      <p id="editCodeCourseTitle" style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;"></p>
-      <input id="oldCodeInput" type="password" placeholder="اكتب الكود الحالي (الأساسي)" />
-      <input id="newCodeInput" type="text" placeholder="اكتب الكود الجديد (أو اتركه فارغاً لإلغاء القفل)" />
-      <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-        <input id="resetUnlockedChk" type="checkbox" checked style="width:auto; margin:0;" />
-        إلغاء صلاحية الطلاب السابقين على هذه المحاضرة
-      </label>
-      <div style="display:flex; gap:8px;">
-        <button id="saveNewCodeBtn" class="btn btn-primary" style="flex:1;">حفظ الكود الجديد</button>
-        <button id="cancelEditCodeBtn" class="btn btn-outline">إلغاء</button>
-      </div>
-      <p id="editCodeErr" style="color:var(--danger); font-size:0.84rem; margin-top:8px;"></p>
     </div>
   </div>
 
@@ -504,7 +469,7 @@
         </div>
       </div>
 
-      <div id="topAccountBadge" class="account-badge" title="عرض حسابي وتقدمي">
+      <div id="topAccountBadge" class="account-badge" title="عرض معلومات حسابي وتقدمي">
         <img id="userAvatar" src="" alt="صورة الطالب" />
         <div class="account-info">
           <strong id="userName">الطالب</strong>
@@ -518,7 +483,7 @@
         <button class="nav-item active" data-section="homeSection">الرئيسية والإعلانات</button>
         <button class="nav-item" data-section="coursesSection">الكورسات والدروس</button>
         <button class="nav-item" data-section="examsSection">الاختبارات</button>
-        <button class="nav-item" data-section="accountSection">حسابي وتقدمي</button>
+        <button class="nav-item" data-section="accountSection">معلومات الحساب والتقدم</button>
         <button class="nav-item" data-section="forumSection">المنتدى</button>
         <button class="nav-item" data-section="supportSection">الدعم الفني</button>
 
@@ -551,7 +516,20 @@
         </section>
 
         <section id="accountSection" class="section">
-          <h2 style="color:var(--navy); margin-bottom:14px;">حسابي وتقدمي الدراسي</h2>
+          <h2 style="color:var(--navy); margin-bottom:14px;">معلومات الحساب والتقدم</h2>
+
+          <div class="card">
+            <div class="info-line" style="margin-bottom:0;">
+              <div>
+                <strong id="accName" style="color:var(--navy); display:block;">الطالب</strong>
+                <small id="accEmail" style="color:var(--muted);"></small>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span>رقم الطالب: <strong id="accStudentCode" dir="ltr">...</strong></span>
+                <button id="copyCodeAccBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.8rem;">نسخ</button>
+              </div>
+            </div>
+          </div>
 
           <div class="stats-grid">
             <div class="stat-box">
@@ -559,11 +537,11 @@
               <strong id="accStage" style="font-size:1.2rem;">...</strong>
             </div>
             <div class="stat-box">
-              <small>المحاضرات التي شاهدتها</small>
+              <small>المحاضرات</small>
               <strong id="accLessonsCount">0</strong>
             </div>
             <div class="stat-box">
-              <small>الاختبارات التي عدّيتها</small>
+              <small>الاختبارات</small>
               <strong id="accExamsCount">0</strong>
             </div>
             <div class="stat-box">
@@ -581,7 +559,7 @@
 
           <div class="grid">
             <div class="card">
-              <h3>المحاضرات المشاهدة</h3>
+              <h3>المحاضرات</h3>
               <div id="watchedLessonsList"></div>
             </div>
             <div class="card">
@@ -631,9 +609,24 @@
 
       <div id="adminPanel" style="display:none;">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-          اكتب رابط YouTube أو Google Drive أو ملف فيديو مباشر (mp4/webm) ليشتغل داخل المنصة للطلاب. معاينة المعرض محلية فقط ولا تُرفع لـ Firestore.
+          إدارة إعدادات المنصة والمحتوى والطلاب بشكل لحظي في Firestore.
         </p>
 
+        <h4 style="color:var(--navy); margin-bottom:6px;">إعدادات الاشتراك والتحويل</h4>
+        <div class="media-row">
+          <input id="transferPhoneInput" type="text" placeholder="رقم تحويل الاشتراك (مثال: 010...)" dir="ltr" />
+          <button id="saveTransferPhoneBtn" class="btn btn-soft">حفظ الرقم</button>
+        </div>
+
+        <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
+        <h4 style="color:var(--navy); margin-bottom:6px;">إدارة حسابات الطلاب (إيقاف / تفعيل المحاضرات)</h4>
+        <div class="media-row">
+          <input id="studentSearchInput" type="text" placeholder="ابحث برقم الطالب (ALM-...) أو البريد الإلكتروني" />
+          <button id="refreshStudentsBtn" class="btn btn-soft">تحديث القائمة</button>
+        </div>
+        <div id="adminStudentsList" style="margin-bottom:12px;"></div>
+
+        <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
         <select id="adminStage">
           <option value="أولى إعدادي">أولى إعدادي</option>
           <option value="تانية إعدادي">تانية إعدادي</option>
@@ -649,23 +642,23 @@
         <textarea id="annBody" rows="2" placeholder="تفاصيل الإعلان"></textarea>
         <div class="media-row">
           <input id="annImg" type="text" placeholder="رابط صورة اختياري (https://...)" />
-          <label class="file-label" for="annGalleryFile">معاينة صورة من المعرض</label>
+          <label class="file-label" for="annGalleryFile">صورة من المعرض</label>
           <input id="annGalleryFile" type="file" accept="image/*" style="display:none;" />
         </div>
         <div id="annPreviewBox" class="preview-box"></div>
         <button id="addAnnBtn" class="btn btn-primary btn-block">نشر الإعلان</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--navy); margin-bottom:6px;">إضافة كورس / محاضرة</h4>
-        <input id="courseTitle" placeholder="اسم الكورس أو المحاضرة" />
+        <h4 style="color:var(--navy); margin-bottom:6px;">إضافة محاضرة فيديو</h4>
+        <input id="courseTitle" placeholder="اسم المحاضرة" />
         <input id="courseDesc" placeholder="وصف مختصر" />
         <div class="media-row">
-          <input id="courseUrl" type="text" placeholder="رابط YouTube أو Drive أو mp4 (https://...)" />
-          <label class="file-label" for="courseGalleryFile">معاينة فيديو من المعرض</label>
+          <input id="courseUrl" type="text" placeholder="رابط فيديو مباشر (https://...)" />
+          <label class="file-label" for="courseGalleryFile">رفع فيديو من المعرض</label>
           <input id="courseGalleryFile" type="file" accept="video/*" style="display:none;" />
         </div>
-        <input id="courseCode" type="text" placeholder="كود سري للمحاضرة (اختياري - اتركه فارغاً للمتاح للجميع)" />
         <div id="coursePreviewBox" class="preview-box"></div>
+        <p id="uploadStatus" style="color:var(--blue); font-size:0.84rem; margin-bottom:8px;"></p>
         <button id="addCourseBtn" class="btn btn-primary btn-block">إضافة المحاضرة</button>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
@@ -675,7 +668,7 @@
         <button id="addExamBtn" class="btn btn-primary btn-block">إضافة الاختبار</button>
 
         <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--navy); margin-bottom:8px;">إدارة وتعديل وحذف عناصر المرحلة المختارة</h4>
+        <h4 style="color:var(--navy); margin-bottom:8px;">إدارة وحذف عناصر المرحلة المختارة</h4>
         <div id="adminManageList"></div>
 
         <button id="closeAdminPanel" class="btn btn-outline btn-block" style="margin-top:14px;">إغلاق اللوحة</button>
@@ -703,6 +696,12 @@
       arrayUnion,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBeNerTDYqalNUarwUI1NyW47qlbIOPBFI",
@@ -719,31 +718,32 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
     let studentData = null;
     let allStageContent = {};
+    let platformSettings = { transferPhone: "" };
+    let studentsCache = [];
     let unsubscribeContent = null;
     let unsubscribeStudent = null;
+    let unsubscribeSettings = null;
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
-    let pendingUnlockCourse = null;
-    let pendingCodeEdit = null;
-
-    let ytPlayerInstance = null;
-    let ytFallbackTimer = null;
+    let selectedCourseFile = null;
 
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
     const stageModal = document.getElementById("stageModal");
     const profileModal = document.getElementById("profileModal");
-    const unlockLessonModal = document.getElementById("unlockLessonModal");
-    const playerModal = document.getElementById("playerModal");
-    const editCodeModal = document.getElementById("editCodeModal");
     const sidebar = document.getElementById("sidebar");
     const adminStageSelect = document.getElementById("adminStage");
+
+    function buildStudentCode(uid) {
+      return "ALM-" + String(uid || "").slice(0, 6).toUpperCase();
+    }
 
     function switchSection(sectionId) {
       document.querySelectorAll(".nav-item").forEach((b) => {
@@ -754,6 +754,20 @@
       });
       sidebar.classList.remove("open");
     }
+
+    async function copyStudentCode() {
+      const code = studentData?.studentCode || "";
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        alert("تم نسخ رقم الطالب: " + code);
+      } catch (_) {
+        alert("رقم الطالب: " + code);
+      }
+    }
+
+    document.getElementById("copyCodeModalBtn").addEventListener("click", copyStudentCode);
+    document.getElementById("copyCodeAccBtn").addEventListener("click", copyStudentCode);
 
     document.getElementById("topAccountBadge").addEventListener("click", () => {
       profileModal.classList.add("open");
@@ -771,9 +785,9 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      cleanupPlayer();
       if (unsubscribeContent) unsubscribeContent();
       if (unsubscribeStudent) unsubscribeStudent();
+      if (unsubscribeSettings) unsubscribeSettings();
       await signOut(auth);
     });
 
@@ -796,11 +810,13 @@
     document.getElementById("courseGalleryFile").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      selectedCourseFile = file;
       if (courseLocalPreviewUrl) URL.revokeObjectURL(courseLocalPreviewUrl);
       courseLocalPreviewUrl = URL.createObjectURL(file);
       const box = document.getElementById("coursePreviewBox");
       box.innerHTML = `<video class="video-preview" style="margin-bottom:0;" src="${courseLocalPreviewUrl}" controls></video>`;
       box.classList.add("active");
+      document.getElementById("uploadStatus").textContent = `ملف جاهز للرفع: ${file.name}`;
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -823,9 +839,10 @@
             email: user.email || "",
             photo: user.photoURL || "",
             stage,
+            studentCode: buildStudentCode(user.uid),
+            suspended: false,
             watchedLessons: [],
-            passedExams: [],
-            unlockedLessons: []
+            passedExams: []
           };
           await setDoc(studentRef, payload, { merge: true });
           studentData = payload;
@@ -833,11 +850,17 @@
           initPlatform();
         };
       } else {
+        const existing = snap.data();
+        const studentCode = existing.studentCode || buildStudentCode(user.uid);
+        if (!existing.studentCode || typeof existing.suspended !== "boolean") {
+          await setDoc(studentRef, { studentCode, suspended: Boolean(existing.suspended) }, { merge: true });
+        }
         studentData = {
           watchedLessons: [],
           passedExams: [],
-          unlockedLessons: [],
-          ...snap.data()
+          suspended: false,
+          ...existing,
+          studentCode
         };
         initPlatform();
       }
@@ -852,7 +875,14 @@
       if (unsubscribeStudent) unsubscribeStudent();
       unsubscribeStudent = onSnapshot(studentRef, (snap) => {
         if (!snap.exists()) return;
-        studentData = { watchedLessons: [], passedExams: [], unlockedLessons: [], ...snap.data() };
+        const raw = snap.data();
+        studentData = {
+          watchedLessons: [],
+          passedExams: [],
+          suspended: false,
+          studentCode: buildStudentCode(currentUser.uid),
+          ...raw
+        };
         renderAccountAndProgress();
         renderStageLists();
       });
@@ -864,6 +894,17 @@
         renderStageLists();
         renderAccountAndProgress();
         renderAdminManageList();
+      });
+
+      const settingsRef = doc(db, "platform", "settings");
+      if (unsubscribeSettings) unsubscribeSettings();
+      unsubscribeSettings = onSnapshot(settingsRef, (snap) => {
+        platformSettings = snap.exists() ? snap.data() : { transferPhone: "" };
+        const inp = document.getElementById("transferPhoneInput");
+        if (inp && document.activeElement !== inp) {
+          inp.value = platformSettings.transferPhone || "";
+        }
+        renderStageLists();
       });
     }
 
@@ -904,11 +945,16 @@
         : 0;
 
       const avatar = studentData.photo || "https://via.placeholder.com/40";
+      const code = studentData.studentCode || buildStudentCode(currentUser?.uid);
+
       document.getElementById("userName").textContent = studentData.name || "طالب";
       document.getElementById("userAvatar").src = avatar;
       document.getElementById("userMeta").textContent = `${studentData.stage} • التقدم ${pct}%`;
       document.getElementById("heroStage").textContent = studentData.stage;
 
+      document.getElementById("accName").textContent = studentData.name || "طالب";
+      document.getElementById("accEmail").textContent = studentData.email || "";
+      document.getElementById("accStudentCode").textContent = code;
       document.getElementById("accStage").textContent = studentData.stage;
       document.getElementById("accLessonsCount").textContent = `${watched.length}${totalLessons ? ` / ${totalLessons}` : ""}`;
       document.getElementById("accExamsCount").textContent = `${passed.length}${totalExams ? ` / ${totalExams}` : ""}`;
@@ -917,11 +963,11 @@
 
       const lessonsHtml = watched.length
         ? watched.map((l) => `<div class="manage-item"><span>${escapeHtml(l.title || l)}</span></div>`).join("")
-        : `<p style="color:var(--muted); font-size:0.88rem;">لم تشاهد أي محاضرة حتى النهاية بعد.</p>`;
+        : `<p style="color:var(--muted); font-size:0.88rem;">لا توجد محاضرات مسجلة بعد.</p>`;
 
       const examsHtml = passed.length
         ? passed.map((e) => `<div class="manage-item"><span>${escapeHtml(e.title || e)}</span></div>`).join("")
-        : `<p style="color:var(--muted); font-size:0.88rem;">لم تجتز أي اختبار بعد.</p>`;
+        : `<p style="color:var(--muted); font-size:0.88rem;">لا توجد اختبارات مجتازة بعد.</p>`;
 
       document.getElementById("watchedLessonsList").innerHTML = lessonsHtml;
       document.getElementById("passedExamsList").innerHTML = examsHtml;
@@ -930,6 +976,7 @@
       document.getElementById("modalName").textContent = studentData.name || "طالب";
       document.getElementById("modalEmail").textContent = studentData.email || "";
       document.getElementById("modalStage").textContent = `المرحلة: ${studentData.stage}`;
+      document.getElementById("modalStudentCode").textContent = code;
       document.getElementById("modalLessonsCount").textContent = watched.length;
       document.getElementById("modalExamsCount").textContent = passed.length;
       document.getElementById("modalPct").textContent = `${pct}%`;
@@ -938,13 +985,12 @@
       document.getElementById("modalPassedList").innerHTML = examsHtml;
     }
 
-    async function markLessonWatched(title) {
-      if (!currentUser) return;
+    async function recordLessonOpen(title) {
+      if (!currentUser || studentData?.suspended) return;
       const exists = (studentData?.watchedLessons || []).some((x) => (x.title || x) === title);
       if (exists) return;
-      const ref = doc(db, "students", currentUser.uid);
-      await updateDoc(ref, {
-        watchedLessons: arrayUnion({ title, watchedAt: Date.now() })
+      await updateDoc(doc(db, "students", currentUser.uid), {
+        watchedLessons: arrayUnion({ title, openedAt: Date.now() })
       });
     }
 
@@ -952,154 +998,10 @@
       if (!currentUser) return;
       const exists = (studentData?.passedExams || []).some((x) => (x.title || x) === title);
       if (exists) return;
-      const ref = doc(db, "students", currentUser.uid);
-      await updateDoc(ref, {
+      await updateDoc(doc(db, "students", currentUser.uid), {
         passedExams: arrayUnion({ title, passedAt: Date.now() })
       });
     }
-
-    function extractYouTubeId(url = "") {
-      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : "";
-    }
-
-    function extractDrivePreviewUrl(url = "") {
-      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
-      const m2 = url.match(/[?&]id=([^&]+)/);
-      if (url.includes("drive.google.com") && m2) return `https://drive.google.com/file/d/${m2[1]}/preview`;
-      return "";
-    }
-
-    function cleanupPlayer() {
-      if (ytFallbackTimer) {
-        clearTimeout(ytFallbackTimer);
-        ytFallbackTimer = null;
-      }
-      if (ytPlayerInstance && typeof ytPlayerInstance.destroy === "function") {
-        try { ytPlayerInstance.destroy(); } catch (_) {}
-        ytPlayerInstance = null;
-      }
-      const container = document.getElementById("playerContainer");
-      if (container) container.innerHTML = "";
-    }
-
-    function openLessonPlayer(course) {
-      cleanupPlayer();
-      const container = document.getElementById("playerContainer");
-      const status = document.getElementById("playerStatus");
-      document.getElementById("playerTitle").textContent = course.title || "محاضرة";
-      playerModal.classList.add("open");
-
-      const rawUrl = (course.url || "").trim();
-      if (!rawUrl || rawUrl.startsWith("blob:")) {
-        status.textContent = "رابط الفيديو غير متاح للطلاب؛ يجب وضع رابط YouTube أو Drive أو ملف فيديو مباشر من لوحة التحكم.";
-        return;
-      }
-
-      const ytId = extractYouTubeId(rawUrl);
-      if (ytId) {
-        status.textContent = "جاري تشغيل المحاضرة داخل المنصة — لن تُسجَّل «تمت المشاهدة» إلا بعد انتهاء الفيديو للآخر.";
-        const mountId = "ytMount_" + Date.now();
-        container.innerHTML = `<div id="${mountId}" class="player-frame"></div>`;
-
-        const renderDirectEmbedFallback = () => {
-          if (ytPlayerInstance) return;
-          container.innerHTML = `
-            <iframe
-              class="player-frame"
-              src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          `;
-        };
-
-        const initYT = () => {
-          try {
-            ytPlayerInstance = new window.YT.Player(mountId, {
-              videoId: ytId,
-              width: "100%",
-              height: "100%",
-              playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
-              events: {
-                onReady: () => {
-                  if (ytFallbackTimer) {
-                    clearTimeout(ytFallbackTimer);
-                    ytFallbackTimer = null;
-                  }
-                },
-                onStateChange: async (ev) => {
-                  if (ev.data === window.YT.PlayerState.ENDED) {
-                    await markLessonWatched(course.title);
-                    status.textContent = "تمت مشاهدة المحاضرة بالكامل وتسجيلها في تقدمك.";
-                  }
-                },
-                onError: () => {
-                  ytPlayerInstance = null;
-                  renderDirectEmbedFallback();
-                }
-              }
-            });
-          } catch (_) {
-            renderDirectEmbedFallback();
-          }
-        };
-
-        ytFallbackTimer = setTimeout(renderDirectEmbedFallback, 3500);
-
-        if (window.YT && window.YT.Player) {
-          initYT();
-        } else {
-          if (!document.getElementById("ytIframeApiScript")) {
-            const tag = document.createElement("script");
-            tag.id = "ytIframeApiScript";
-            tag.src = "https://www.youtube.com/iframe_api";
-            document.head.appendChild(tag);
-          }
-          const prevReady = window.onYouTubeIframeAPIReady;
-          window.onYouTubeIframeAPIReady = () => {
-            if (typeof prevReady === "function") prevReady();
-            initYT();
-          };
-        }
-        return;
-      }
-
-      const drivePreview = extractDrivePreviewUrl(rawUrl);
-      if (drivePreview) {
-        status.textContent = "الفيديو يعمل داخل المنصة عبر Google Drive.";
-        container.innerHTML = `<iframe class="player-frame" src="${escapeHtml(drivePreview)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-        return;
-      }
-
-      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(rawUrl)) {
-        status.textContent = "شغّل الفيديو حتى النهاية ليتم تسجيله تلقائياً كـ «تمت المشاهدة».";
-        container.innerHTML = `<video id="directLessonVideo" class="player-frame" controls playsinline src="${escapeHtml(rawUrl)}"></video>`;
-        const vid = document.getElementById("directLessonVideo");
-        let maxRatio = 0;
-        vid.addEventListener("timeupdate", () => {
-          if (vid.duration > 0) {
-            maxRatio = Math.max(maxRatio, vid.currentTime / vid.duration);
-          }
-        });
-        vid.addEventListener("ended", async () => {
-          if (maxRatio >= 0.9 || vid.currentTime >= vid.duration - 1) {
-            await markLessonWatched(course.title);
-            status.textContent = "تمت مشاهدة المحاضرة بالكامل وتسجيلها في تقدمك.";
-          }
-        });
-        return;
-      }
-
-      status.textContent = "الفيديو معروض داخل المنصة.";
-      container.innerHTML = `<iframe class="player-frame" src="${escapeHtml(rawUrl)}" allowfullscreen></iframe>`;
-    }
-
-    document.getElementById("closePlayerModalBtn").addEventListener("click", () => {
-      cleanupPlayer();
-      playerModal.classList.remove("open");
-    });
 
     function renderAnnouncements(list) {
       const box = document.getElementById("announcementsList");
@@ -1119,80 +1021,51 @@
 
     function renderCourses(list) {
       const box = document.getElementById("coursesList");
+      if (studentData?.suspended) {
+        const phone = (platformSettings.transferPhone || "").trim();
+        box.innerHTML = `
+          <div class="card" style="grid-column:1 / -1;">
+            <span class="badge locked">الحساب موقوف مؤقتاً</span>
+            <h3>تم إيقاف تدفق المحاضرات لحين سداد الاشتراك</h3>
+            <p style="color:var(--muted); line-height:1.85; margin-top:6px;">
+              رقم الطالب الخاص بك: <strong dir="ltr">${escapeHtml(studentData.studentCode || "")}</strong>.<br />
+              ${phone ? `رقم تحويل الاشتراك: <strong dir="ltr">${escapeHtml(phone)}</strong>.<br />` : ""}
+              بعد التحويل تواصل مع الدعم الفني على <strong dir="ltr">01147395295</strong> لإعادة تفعيل المحاضرات.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
       if (!list.length) {
         box.innerHTML = `<div class="card"><p style="color:var(--muted);">سيتم إضافة المحاضرات قريباً.</p></div>`;
         return;
       }
       const watchedSet = new Set((studentData?.watchedLessons || []).map((x) => x.title || x));
-      const unlockedSet = new Set(studentData?.unlockedLessons || []);
 
       box.innerHTML = list.map((c, idx) => {
         const done = watchedSet.has(c.title);
-        const hasCode = Boolean((c.code || "").trim());
-        const isUnlocked = !hasCode || unlockedSet.has(c.title);
-        const badgeClass = !isUnlocked ? "locked" : done ? "done" : hasCode ? "progress" : "";
-        const badgeText = !isUnlocked ? "مقفولة بكود" : done ? "تمت المشاهدة" : hasCode ? "مفتوحة - قيد المشاهدة" : "محاضرة";
-
         return `
           <div class="card">
-            <span class="badge ${badgeClass}">${badgeText}</span>
+            <span class="badge ${done ? "done" : ""}">${done ? "مفتوحة" : "محاضرة"}</span>
             <h3>${escapeHtml(c.title)}</h3>
             <p style="color:var(--muted);">${escapeHtml(c.desc || "")}</p>
-            <div class="card-actions">
-              ${!isUnlocked
-                ? `<button class="btn btn-primary btn-block unlock-btn" data-idx="${idx}">إدخال الكود السري</button>`
-                : c.url
-                  ? `<button class="btn btn-primary btn-block play-lesson-btn" data-idx="${idx}">${done ? "إعادة مشاهدة المحاضرة" : "تشغيل المحاضرة"}</button>`
-                  : `<p style="color:var(--muted); font-size:0.85rem;">لا يوجد رابط فيديو مرفق.</p>`
-              }
-            </div>
+            ${c.url
+              ? `<video class="course-video" controls playsinline preload="metadata" src="${escapeHtml(c.url)}" data-idx="${idx}"></video>`
+              : `<p style="color:var(--muted); font-size:0.85rem; margin-top:8px;">لا يوجد فيديو مرفق.</p>`
+            }
           </div>
         `;
       }).join("");
 
-      box.querySelectorAll(".unlock-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const course = list[Number(btn.dataset.idx)];
-          if (!course) return;
-          pendingUnlockCourse = course;
-          document.getElementById("unlockLessonTitle").textContent = `المحاضرة: ${course.title}`;
-          document.getElementById("lessonCodeInput").value = "";
-          document.getElementById("unlockLessonErr").textContent = "";
-          unlockLessonModal.classList.add("open");
-        });
-      });
-
-      box.querySelectorAll(".play-lesson-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const course = list[Number(btn.dataset.idx)];
-          if (course) openLessonPlayer(course);
-        });
+      box.querySelectorAll(".course-video").forEach((vid) => {
+        const onPlay = () => {
+          const course = list[Number(vid.dataset.idx)];
+          if (course) recordLessonOpen(course.title);
+        };
+        vid.addEventListener("play", onPlay, { once: true });
       });
     }
-
-    document.getElementById("cancelUnlockLessonBtn").addEventListener("click", () => {
-      pendingUnlockCourse = null;
-      unlockLessonModal.classList.remove("open");
-    });
-
-    document.getElementById("confirmLessonCodeBtn").addEventListener("click", async () => {
-      if (!pendingUnlockCourse || !currentUser) return;
-      const entered = document.getElementById("lessonCodeInput").value.trim();
-      const expected = (pendingUnlockCourse.code || "").trim();
-      if (entered !== expected) {
-        document.getElementById("unlockLessonErr").textContent = "الكود السري غير صحيح.";
-        return;
-      }
-
-      const course = pendingUnlockCourse;
-      await updateDoc(doc(db, "students", currentUser.uid), {
-        unlockedLessons: arrayUnion(course.title)
-      });
-
-      pendingUnlockCourse = null;
-      unlockLessonModal.classList.remove("open");
-      openLessonPlayer(course);
-    });
 
     function renderExams(list) {
       const box = document.getElementById("examsList");
@@ -1235,55 +1108,80 @@
       `).join("");
     }
 
-    function openEditCodeModal(stage, idx) {
-      const course = allStageContent[stage]?.courses?.[idx];
-      if (!course) return;
-      pendingCodeEdit = { stage, idx, currentCode: (course.code || "").trim() };
-      document.getElementById("editCodeCourseTitle").textContent = `المحاضرة: ${course.title}`;
-      document.getElementById("oldCodeInput").value = "";
-      document.getElementById("newCodeInput").value = "";
-      document.getElementById("editCodeErr").textContent = "";
-      editCodeModal.classList.add("open");
+    async function loadStudentsForAdmin() {
+      const box = document.getElementById("adminStudentsList");
+      if (!box) return;
+      box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">جاري تحميل الطلاب...</p>`;
+      try {
+        const snap = await getDocs(collection(db, "students"));
+        studentsCache = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            uid: d.id,
+            name: data.name || "طالب",
+            email: data.email || "",
+            stage: data.stage || "",
+            studentCode: data.studentCode || buildStudentCode(d.id),
+            suspended: Boolean(data.suspended)
+          };
+        });
+        renderAdminStudentsList();
+      } catch (err) {
+        box.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">تعذر تحميل الطلاب: ${escapeHtml(err.message)}</p>`;
+      }
     }
 
-    document.getElementById("cancelEditCodeBtn").onclick = () => {
-      pendingCodeEdit = null;
-      editCodeModal.classList.remove("open");
-    };
+    function renderAdminStudentsList() {
+      const box = document.getElementById("adminStudentsList");
+      if (!box) return;
+      const q = (document.getElementById("studentSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = q
+        ? studentsCache.filter((s) =>
+            s.studentCode.toLowerCase().includes(q) ||
+            s.email.toLowerCase().includes(q) ||
+            s.name.toLowerCase().includes(q)
+          )
+        : studentsCache.slice(0, 15);
 
-    document.getElementById("saveNewCodeBtn").onclick = async () => {
-      if (!pendingCodeEdit) return;
-      const { stage, idx, currentCode } = pendingCodeEdit;
-      const enteredOld = document.getElementById("oldCodeInput").value.trim();
-      const nextCode = document.getElementById("newCodeInput").value.trim();
-      const resetStudents = document.getElementById("resetUnlockedChk").checked;
-
-      if (currentCode && enteredOld !== currentCode) {
-        document.getElementById("editCodeErr").textContent = "الكود الحالي غير صحيح.";
+      if (!filtered.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">لا يوجد طلاب مطابقون.</p>`;
         return;
       }
 
-      const courses = [...(allStageContent[stage]?.courses || [])];
-      if (!courses[idx]) return;
-      courses[idx] = { ...courses[idx], code: nextCode };
+      box.innerHTML = filtered.map((s) => `
+        <div class="manage-item">
+          <div>
+            <span>${escapeHtml(s.name)}</span>
+            <small style="display:block; color:var(--muted);" dir="ltr">${escapeHtml(s.studentCode)} • ${escapeHtml(s.email)}</small>
+          </div>
+          <button
+            class="btn ${s.suspended ? "btn-primary" : "btn-danger"}"
+            data-toggle-uid="${escapeHtml(s.uid)}"
+            data-next-suspended="${s.suspended ? "0" : "1"}"
+          >
+            ${s.suspended ? "إعادة التفعيل" : "إيقاف المحاضرات"}
+          </button>
+        </div>
+      `).join("");
 
-      await setDoc(doc(db, "platform", "stageContent"), { [stage]: { courses } }, { merge: true });
+      box.querySelectorAll("[data-toggle-uid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.toggleUid;
+          const nextSuspended = btn.dataset.nextSuspended === "1";
+          await updateDoc(doc(db, "students", uid), { suspended: nextSuspended });
+          await loadStudentsForAdmin();
+        });
+      });
+    }
 
-      if (resetStudents) {
-        const snap = await getDocs(collection(db, "students"));
-        const title = courses[idx].title;
-        await Promise.all(snap.docs.map(async (d) => {
-          const unlocked = d.data().unlockedLessons || [];
-          if (unlocked.includes(title)) {
-            await updateDoc(d.ref, { unlockedLessons: unlocked.filter((x) => x !== title) });
-          }
-        }));
-      }
+    document.getElementById("studentSearchInput").addEventListener("input", renderAdminStudentsList);
+    document.getElementById("refreshStudentsBtn").addEventListener("click", loadStudentsForAdmin);
 
-      pendingCodeEdit = null;
-      editCodeModal.classList.remove("open");
-      alert("تم تحديث الكود السري بنجاح");
-    };
+    document.getElementById("saveTransferPhoneBtn").addEventListener("click", async () => {
+      const phone = document.getElementById("transferPhoneInput").value.trim();
+      await setDoc(doc(db, "platform", "settings"), { transferPhone: phone }, { merge: true });
+      alert("تم حفظ رقم تحويل الاشتراك");
+    });
 
     function renderAdminManageList() {
       const box = document.getElementById("adminManageList");
@@ -1293,12 +1191,7 @@
 
       const rows = [
         ...(stageObj.announcements || []).map((item, idx) => ({ field: "announcements", idx, label: `إعلان: ${item.title || ""}` })),
-        ...(stageObj.courses || []).map((item, idx) => ({
-          field: "courses",
-          idx,
-          label: `محاضرة: ${item.title || ""} ${item.code ? "(مقفولة بكود)" : "(مفتوحة)"}`,
-          canEditCode: true
-        })),
+        ...(stageObj.courses || []).map((item, idx) => ({ field: "courses", idx, label: `محاضرة: ${item.title || ""}` })),
         ...(stageObj.exams || []).map((item, idx) => ({ field: "exams", idx, label: `اختبار: ${item.title || ""}` })),
         ...(stageObj.forumPosts || []).map((item, idx) => ({ field: "forumPosts", idx, label: `سؤال (${item.author || ""}): ${item.text || ""}` }))
       ];
@@ -1311,16 +1204,9 @@
       box.innerHTML = rows.map((r) => `
         <div class="manage-item">
           <span>${escapeHtml(r.label)}</span>
-          <div style="display:flex; gap:6px;">
-            ${r.canEditCode ? `<button class="btn btn-soft" style="padding:6px 10px; font-size:0.8rem;" data-edit-idx="${r.idx}">تعديل الكود</button>` : ""}
-            <button class="btn btn-danger" data-del-field="${r.field}" data-del-idx="${r.idx}">حذف</button>
-          </div>
+          <button class="btn btn-danger" data-del-field="${r.field}" data-del-idx="${r.idx}">حذف</button>
         </div>
       `).join("");
-
-      box.querySelectorAll("[data-edit-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => openEditCodeModal(stage, Number(btn.dataset.editIdx)));
-      });
 
       box.querySelectorAll("[data-del-field]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -1367,7 +1253,9 @@
         adminLock.style.display = "none";
         adminPanel.style.display = "block";
         document.getElementById("adminError").textContent = "";
+        document.getElementById("transferPhoneInput").value = platformSettings.transferPhone || "";
         renderAdminManageList();
+        loadStudentsForAdmin();
       } else {
         document.getElementById("adminError").textContent = "كلمة المرور غير صحيحة.";
       }
@@ -1398,23 +1286,38 @@
       const stage = adminStageSelect.value;
       const title = document.getElementById("courseTitle").value.trim();
       const desc = document.getElementById("courseDesc").value.trim();
-      const url = document.getElementById("courseUrl").value.trim();
-      const code = document.getElementById("courseCode").value.trim();
+      let url = document.getElementById("courseUrl").value.trim();
+      const statusEl = document.getElementById("uploadStatus");
+
       if (!title) return;
 
-      const ref = doc(db, "platform", "stageContent");
-      await setDoc(ref, {}, { merge: true });
-      await updateDoc(ref, {
-        [`${stage}.courses`]: arrayUnion({ title, desc, url, code, createdAt: Date.now() })
-      });
-      document.getElementById("courseTitle").value = "";
-      document.getElementById("courseDesc").value = "";
-      document.getElementById("courseUrl").value = "";
-      document.getElementById("courseCode").value = "";
-      document.getElementById("courseGalleryFile").value = "";
-      document.getElementById("coursePreviewBox").classList.remove("active");
-      document.getElementById("coursePreviewBox").innerHTML = "";
-      alert("تمت إضافة المحاضرة بنجاح");
+      try {
+        if (!url && selectedCourseFile) {
+          statusEl.textContent = "جاري رفع الفيديو إلى قاعدة التخزين...";
+          const safeName = selectedCourseFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const sRef = storageRef(storage, `courses/${stage}/${Date.now()}_${safeName}`);
+          await uploadBytes(sRef, selectedCourseFile);
+          url = await getDownloadURL(sRef);
+        }
+
+        const ref = doc(db, "platform", "stageContent");
+        await setDoc(ref, {}, { merge: true });
+        await updateDoc(ref, {
+          [`${stage}.courses`]: arrayUnion({ title, desc, url, createdAt: Date.now() })
+        });
+
+        document.getElementById("courseTitle").value = "";
+        document.getElementById("courseDesc").value = "";
+        document.getElementById("courseUrl").value = "";
+        document.getElementById("courseGalleryFile").value = "";
+        document.getElementById("coursePreviewBox").classList.remove("active");
+        document.getElementById("coursePreviewBox").innerHTML = "";
+        selectedCourseFile = null;
+        statusEl.textContent = "";
+        alert("تمت إضافة المحاضرة بنجاح");
+      } catch (err) {
+        statusEl.textContent = "تعذر رفع أو حفظ المحاضرة: " + err.message;
+      }
     });
 
     document.getElementById("addExamBtn").addEventListener("click", async () => {
