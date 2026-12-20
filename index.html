@@ -437,8 +437,8 @@
       <div class="brand-title">علمني</div>
       <div class="brand-sub">منصة مس مروة التعليمية للعلوم الشرعية</div>
       <p class="auth-note">
-        مرحباً بك في منصتك التعليمية للعلوم الشرعية.<br />
-        سجّل دخولك بحساب Google أولاً، وبعدها ستختار مرحلتك الدراسية وتبدأ متابعة دروسك.
+        مرحبا بك في منصتك التعليمية للعلوم الشرعية.<br />
+        سجل دخولك بحساب Google أولا، وبعدها ستختار مرحلتك الدراسية وتبدأ متابعة دروسك.
       </p>
       <button id="googleLoginBtn" class="btn btn-primary btn-block">تسجيل الدخول بحساب Google</button>
       <p id="authError" style="color:var(--danger); font-size:0.85rem; margin-top:12px;"></p>
@@ -449,7 +449,7 @@
     <div class="modal">
       <h3>تثبيت المرحلة الدراسية</h3>
       <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
-        خطوة التسجيل: اختر مرحلتك الدراسية ليتم تثبيتها على حسابك وعرض محتواها (ويمكنك تغييرها لاحقاً من الحساب).
+        خطوة التسجيل: اختر مرحلتك الدراسية ليتم تثبيتها على حسابك وعرض محتواها (ويمكنك تغييرها لاحقا من الحساب).
       </p>
       <select id="stageSelect">
         <option value="أولى إعدادي">أولى إعدادي</option>
@@ -505,7 +505,7 @@
   <div id="appShell">
     <header class="topbar">
       <div class="topbar-right">
-        <button id="menuToggle" class="menu-btn" aria-label="القائمة">☰</button>
+        <button id="menuToggle" class="menu-btn" aria-label="القائمة">=</button>
         <div class="top-brand">
           <h1>علمني</h1>
           <span>منصة مس مروة التعليمية للعلوم الشرعية</span>
@@ -516,7 +516,7 @@
         <img id="userAvatar" src="" alt="صورة الطالب" />
         <div class="account-info">
           <strong id="userName">الطالب</strong>
-          <small id="userMeta">المرحلة • التقدم 0%</small>
+          <small id="userMeta">المرحلة - التقدم 0%</small>
         </div>
       </div>
     </header>
@@ -541,8 +541,8 @@
       <main class="main">
         <section id="homeSection" class="section active">
           <div class="hero-card">
-            <h2>أهلاً بك في علمني</h2>
-            <p>منصة مس مروة التعليمية للعلوم الشرعية — مرحلتك الحالية: <strong id="heroStage">...</strong></p>
+            <h2>أهلا بك في علمني</h2>
+            <p>منصة مس مروة التعليمية للعلوم الشرعية - مرحلتك الحالية: <strong id="heroStage">...</strong></p>
           </div>
           <h3 style="color:var(--navy); margin-bottom:12px;">آخر الإعلانات والتنبيهات</h3>
           <div id="announcementsList"></div>
@@ -640,7 +640,7 @@
 
   <div id="adminModal" class="modal-backdrop">
     <div class="modal">
-      <h3>لوحة التحكم — علمني (مس مروة)</h3>
+      <h3>لوحة التحكم - علمني (مس مروة)</h3>
 
       <div id="adminLock">
         <input id="adminPassInput" type="password" placeholder="أدخل كلمة مرور الإدارة" />
@@ -829,7 +829,7 @@
 
       document.getElementById("userName").textContent = "الطالب";
       document.getElementById("userAvatar").src = "";
-      document.getElementById("userMeta").textContent = "المرحلة • التقدم 0%";
+      document.getElementById("userMeta").textContent = "المرحلة - التقدم 0%";
       document.getElementById("heroStage").textContent = "...";
       document.getElementById("accName").textContent = "الطالب";
       document.getElementById("accEmail").textContent = "";
@@ -1177,7 +1177,7 @@
 
       document.getElementById("userName").textContent = studentData.name || "طالب";
       document.getElementById("userAvatar").src = avatar;
-      document.getElementById("userMeta").textContent = `${studentData.stage} • التقدم ${pct}%`;
+      document.getElementById("userMeta").textContent = `${studentData.stage} - التقدم ${pct}%`;
       document.getElementById("heroStage").textContent = studentData.stage;
 
       document.getElementById("accName").textContent = studentData.name || "طالب";
@@ -1234,7 +1234,7 @@
     function renderAnnouncements(list) {
       const box = document.getElementById("announcementsList");
       if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد إعلانات حالياً.</p></div>`;
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد إعلانات حاليا.</p></div>`;
         return;
       }
       box.innerHTML = list.slice().reverse().map((item) => {
@@ -1256,7 +1256,7 @@
         const phone = (platformSettings.transferPhone || "").trim();
         box.innerHTML = `
           <div class="card" style="grid-column:1 / -1;">
-            <span class="badge locked">الحساب موقوف مؤقتاً</span>
+            <span class="badge locked">الحساب موقوف مؤقتا</span>
             <h3>تم إيقاف تدفق المحاضرات لحين سداد الاشتراك</h3>
             <p style="color:var(--muted); line-height:1.85; margin-top:6px;">
               رقم الطالب الخاص بك: <strong dir="ltr">${escapeHtml(studentData.studentCode || "")}</strong>.<br />
@@ -1269,7 +1269,7 @@
       }
 
       if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">سيتم إضافة المحاضرات قريباً.</p></div>`;
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">سيتم إضافة المحاضرات قريبا.</p></div>`;
         return;
       }
       const watchedSet = new Set((studentData?.watchedLessons || []).map((x) => x.title || x));
@@ -1315,7 +1315,7 @@
     function renderExams(list) {
       const box = document.getElementById("examsList");
       if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد اختبارات حالياً.</p></div>`;
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد اختبارات حاليا.</p></div>`;
         return;
       }
       const passedSet = new Set((studentData?.passedExams || []).map((x) => x.title || x));
@@ -1328,7 +1328,7 @@
             <h3>${escapeHtml(e.title)}</h3>
             <div class="card-actions">
               <a class="btn btn-primary btn-block" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">ابدأ الاختبار</a>
-              <button class="btn btn-soft btn-block pass-btn" data-title="${escapeHtml(e.title)}">${done ? "مسجل كناجح" : "تسجيل إني عدّيت الاختبار"}</button>
+              <button class="btn btn-soft btn-block pass-btn" data-title="${escapeHtml(e.title)}">${done ? "مسجل كناجح" : "تسجيل إني عديت الاختبار"}</button>
             </div>
           </div>
         `;
@@ -1342,7 +1342,7 @@
     function renderForum(list) {
       const box = document.getElementById("forumList");
       if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد أسئلة بعد، كن أول من يسأل!</p></div>`;
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد أسئلة بعد، كن أول من يسأل.</p></div>`;
         return;
       }
       box.innerHTML = list.slice().reverse().map((p) => `
@@ -1397,7 +1397,7 @@
         <div class="manage-item">
           <div>
             <span>${escapeHtml(s.name)}</span>
-            <small style="display:block; color:var(--muted);" dir="ltr">${escapeHtml(s.studentCode)} • ${escapeHtml(s.email)}</small>
+            <small style="display:block; color:var(--muted);" dir="ltr">${escapeHtml(s.studentCode)} - ${escapeHtml(s.email)}</small>
           </div>
           <button
             class="btn ${s.suspended ? "btn-primary" : "btn-danger"}"
