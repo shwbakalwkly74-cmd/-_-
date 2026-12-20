@@ -265,7 +265,7 @@
       padding-top: 56.25%;
       border-radius: 12px;
       overflow: hidden;
-      margin: 10px 0 8px;
+      margin: 10px 0 4px;
       border: 1px solid var(--border);
       background: #0b1926;
     }
@@ -276,19 +276,15 @@
       height: 100%;
       border: 0;
     }
-    .course-fallback {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .course-fallback a {
-      color: var(--blue);
-      font-weight: 700;
-      text-decoration: underline;
+    .course-embed-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 68px;
+      height: 62px;
+      z-index: 2;
+      background: transparent;
     }
     .badge {
       display: inline-block;
@@ -398,6 +394,13 @@
       flex-wrap: wrap;
     }
 
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     #stealthDot {
       position: fixed;
       bottom: 10px;
@@ -446,7 +449,7 @@
     <div class="modal">
       <h3>تثبيت المرحلة الدراسية</h3>
       <p style="color:var(--muted); margin-bottom:14px; font-size:0.92rem;">
-        تم تسجيل دخولك بنجاح. اختر مرحلتك الدراسية ليتم تثبيتها على حسابك وعرض محتواها.
+        خطوة التسجيل: اختر مرحلتك الدراسية ليتم تثبيتها على حسابك وعرض محتواها (ويمكنك تغييرها لاحقاً من الحساب).
       </p>
       <select id="stageSelect">
         <option value="أولى إعدادي">أولى إعدادي</option>
@@ -456,7 +459,10 @@
         <option value="تانية ثانوي">تانية ثانوي</option>
         <option value="تالتة ثانوي">تالتة ثانوي</option>
       </select>
-      <button id="saveStageBtn" class="btn btn-primary btn-block">تثبيت المرحلة والدخول</button>
+      <div class="modal-actions" style="margin-top:4px;">
+        <button id="saveStageBtn" class="btn btn-primary btn-block">تثبيت المرحلة والدخول</button>
+        <button id="cancelStageBtn" class="btn btn-outline btn-block" style="display:none;">إلغاء</button>
+      </div>
     </div>
   </div>
 
@@ -488,6 +494,11 @@
       <div id="modalWatchedList" style="margin-bottom:12px;"></div>
       <h4 style="color:var(--navy); margin-bottom:6px;">الاختبارات المجتازة</h4>
       <div id="modalPassedList"></div>
+
+      <div class="modal-actions">
+        <button id="modalChangeStageBtn" class="btn btn-soft btn-block">تغيير المرحلة الدراسية</button>
+        <button id="modalLogoutBtn" class="btn btn-danger btn-block" style="padding:10px 14px; font-size:0.92rem;">تسجيل الخروج</button>
+      </div>
     </div>
   </div>
 
@@ -551,7 +562,7 @@
           <h2 style="color:var(--navy); margin-bottom:14px;">معلومات الحساب والتقدم</h2>
 
           <div class="card">
-            <div class="info-line" style="margin-bottom:0;">
+            <div class="info-line" style="margin-bottom:10px;">
               <div>
                 <strong id="accName" style="color:var(--navy); display:block;">الطالب</strong>
                 <small id="accEmail" style="color:var(--muted);"></small>
@@ -561,6 +572,7 @@
                 <button id="copyCodeAccBtn" class="btn btn-soft" style="padding:5px 10px; font-size:0.8rem;">نسخ</button>
               </div>
             </div>
+            <button id="accChangeStageBtn" class="btn btn-outline">تغيير المرحلة الدراسية</button>
           </div>
 
           <div class="stats-grid">
@@ -759,6 +771,7 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     let currentUser = null;
     let studentData = null;
@@ -768,6 +781,7 @@
     let unsubscribeContent = null;
     let unsubscribeStudent = null;
     let unsubscribeSettings = null;
+    let isStageChangeMode = false;
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
@@ -784,6 +798,68 @@
 
     function buildStudentCode(uid) {
       return "ALM-" + String(uid || "").slice(0, 6).toUpperCase();
+    }
+
+    function detachListeners() {
+      if (unsubscribeContent) { unsubscribeContent(); unsubscribeContent = null; }
+      if (unsubscribeStudent) { unsubscribeStudent(); unsubscribeStudent = null; }
+      if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+    }
+
+    function resetUiState() {
+      currentUser = null;
+      studentData = null;
+      allStageContent = {};
+      studentsCache = [];
+      isStageChangeMode = false;
+
+      profileModal.classList.remove("open");
+      stageModal.classList.remove("open");
+      sidebar.classList.remove("open");
+      switchSection("homeSection");
+
+      document.getElementById("announcementsList").innerHTML = "";
+      document.getElementById("coursesList").innerHTML = "";
+      document.getElementById("examsList").innerHTML = "";
+      document.getElementById("forumList").innerHTML = "";
+      document.getElementById("watchedLessonsList").innerHTML = "";
+      document.getElementById("passedExamsList").innerHTML = "";
+      document.getElementById("modalWatchedList").innerHTML = "";
+      document.getElementById("modalPassedList").innerHTML = "";
+
+      document.getElementById("userName").textContent = "الطالب";
+      document.getElementById("userAvatar").src = "";
+      document.getElementById("userMeta").textContent = "المرحلة • التقدم 0%";
+      document.getElementById("heroStage").textContent = "...";
+      document.getElementById("accName").textContent = "الطالب";
+      document.getElementById("accEmail").textContent = "";
+      document.getElementById("accStudentCode").textContent = "...";
+      document.getElementById("accStage").textContent = "...";
+      document.getElementById("accLessonsCount").textContent = "0";
+      document.getElementById("accExamsCount").textContent = "0";
+      document.getElementById("accProgressPct").textContent = "0%";
+      document.getElementById("progressBarFill").style.width = "0%";
+      document.getElementById("modalProgressBar").style.width = "0%";
+    }
+
+    async function performLogout() {
+      detachListeners();
+      resetUiState();
+      try {
+        await signOut(auth);
+      } catch (_) {}
+      authScreen.style.display = "flex";
+      appShell.style.display = "none";
+    }
+
+    function openStagePicker(allowCancel) {
+      isStageChangeMode = Boolean(allowCancel);
+      const cancelBtn = document.getElementById("cancelStageBtn");
+      cancelBtn.style.display = isStageChangeMode ? "inline-flex" : "none";
+      if (studentData?.stage) {
+        document.getElementById("stageSelect").value = studentData.stage;
+      }
+      stageModal.classList.add("open");
     }
 
     function switchSection(sectionId) {
@@ -816,20 +892,27 @@
     document.getElementById("closeProfileModal").addEventListener("click", () => {
       profileModal.classList.remove("open");
     });
+    document.getElementById("modalLogoutBtn").addEventListener("click", performLogout);
+    document.getElementById("logoutBtn").addEventListener("click", performLogout);
+
+    document.getElementById("modalChangeStageBtn").addEventListener("click", () => {
+      profileModal.classList.remove("open");
+      openStagePicker(true);
+    });
+    document.getElementById("accChangeStageBtn").addEventListener("click", () => {
+      openStagePicker(true);
+    });
+    document.getElementById("cancelStageBtn").addEventListener("click", () => {
+      stageModal.classList.remove("open");
+    });
 
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+      document.getElementById("authError").textContent = "";
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
         document.getElementById("authError").textContent = "تعذر تسجيل الدخول: " + err.message;
       }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (unsubscribeContent) unsubscribeContent();
-      if (unsubscribeStudent) unsubscribeStudent();
-      if (unsubscribeSettings) unsubscribeSettings();
-      await signOut(auth);
     });
 
     document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
@@ -900,36 +983,51 @@
       });
     }
 
+    document.getElementById("saveStageBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const stage = document.getElementById("stageSelect").value;
+      const studentRef = doc(db, "students", currentUser.uid);
+      const btn = document.getElementById("saveStageBtn");
+      btn.disabled = true;
+      try {
+        const payload = isStageChangeMode
+          ? { stage }
+          : {
+              name: currentUser.displayName || "طالب",
+              email: currentUser.email || "",
+              photo: currentUser.photoURL || "",
+              stage,
+              studentCode: buildStudentCode(currentUser.uid),
+              suspended: false,
+              watchedLessons: [],
+              passedExams: []
+            };
+        await setDoc(studentRef, payload, { merge: true });
+        studentData = { ...(studentData || {}), ...payload };
+        stageModal.classList.remove("open");
+        initPlatform();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
       if (!user) {
+        detachListeners();
+        resetUiState();
         authScreen.style.display = "flex";
         appShell.style.display = "none";
         return;
       }
 
+      currentUser = user;
       const studentRef = doc(db, "students", user.uid);
       const snap = await getDoc(studentRef);
 
       if (!snap.exists() || !snap.data().stage) {
-        stageModal.classList.add("open");
-        document.getElementById("saveStageBtn").onclick = async () => {
-          const stage = document.getElementById("stageSelect").value;
-          const payload = {
-            name: user.displayName || "طالب",
-            email: user.email || "",
-            photo: user.photoURL || "",
-            stage,
-            studentCode: buildStudentCode(user.uid),
-            suspended: false,
-            watchedLessons: [],
-            passedExams: []
-          };
-          await setDoc(studentRef, payload, { merge: true });
-          studentData = payload;
-          stageModal.classList.remove("open");
-          initPlatform();
-        };
+        authScreen.style.display = "none";
+        appShell.style.display = "none";
+        openStagePicker(false);
       } else {
         const existing = snap.data();
         const studentCode = existing.studentCode || buildStudentCode(user.uid);
@@ -951,11 +1049,14 @@
       authScreen.style.display = "none";
       appShell.style.display = "block";
       adminStageSelect.value = studentData.stage;
+      renderAccountAndProgress();
+      renderStageLists();
+
+      detachListeners();
 
       const studentRef = doc(db, "students", currentUser.uid);
-      if (unsubscribeStudent) unsubscribeStudent();
       unsubscribeStudent = onSnapshot(studentRef, (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists() || !currentUser) return;
         const raw = snap.data();
         studentData = {
           watchedLessons: [],
@@ -969,8 +1070,8 @@
       });
 
       const contentRef = doc(db, "platform", "stageContent");
-      if (unsubscribeContent) unsubscribeContent();
       unsubscribeContent = onSnapshot(contentRef, (snap) => {
+        if (!currentUser) return;
         allStageContent = snap.exists() ? snap.data() : {};
         renderStageLists();
         renderAccountAndProgress();
@@ -978,8 +1079,8 @@
       });
 
       const settingsRef = doc(db, "platform", "settings");
-      if (unsubscribeSettings) unsubscribeSettings();
       unsubscribeSettings = onSnapshot(settingsRef, (snap) => {
+        if (!currentUser) return;
         platformSettings = snap.exists() ? snap.data() : { transferPhone: "" };
         const inp = document.getElementById("transferPhoneInput");
         if (inp && document.activeElement !== inp) {
@@ -1005,6 +1106,13 @@
       m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (m && url.includes("drive.google.com")) return m[1];
       return "";
+    }
+
+    function normalizeImageUrl(raw = "") {
+      const url = String(raw || "").trim();
+      if (!url) return "";
+      const id = extractDriveId(url);
+      return id ? `https://lh3.googleusercontent.com/d/${id}` : url;
     }
 
     function resolveCourseMedia(rawUrl = "") {
@@ -1129,14 +1237,17 @@
         box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد إعلانات حالياً.</p></div>`;
         return;
       }
-      box.innerHTML = list.slice().reverse().map((item) => `
-        <div class="card">
-          ${item.img ? `<img class="banner-img" src="${escapeHtml(item.img)}" alt="إعلان" />` : ""}
-          <span class="badge">إعلان مهم</span>
-          <h3>${escapeHtml(item.title)}</h3>
-          <p style="color:var(--muted); line-height:1.7;">${escapeHtml(item.body)}</p>
-        </div>
-      `).join("");
+      box.innerHTML = list.slice().reverse().map((item) => {
+        const imgSrc = normalizeImageUrl(item.img || "");
+        return `
+          <div class="card">
+            ${imgSrc ? `<img class="banner-img" src="${escapeHtml(imgSrc)}" alt="إعلان" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ""}
+            <span class="badge">إعلان مهم</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p style="color:var(--muted); line-height:1.7;">${escapeHtml(item.body)}</p>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderCourses(list) {
@@ -1180,10 +1291,6 @@
                 loading="lazy"
               ></iframe>
             </div>
-            <div class="course-fallback">
-              <span>لو المعالجة لسه شغالة:</span>
-              <a href="${escapeHtml(media.raw)}" target="_blank" rel="noopener noreferrer" class="course-ext-link" data-idx="${idx}">فتح المحاضرة</a>
-            </div>
           `;
         }
 
@@ -1200,13 +1307,6 @@
       box.querySelectorAll(".course-video").forEach((vid) => {
         vid.addEventListener("play", () => {
           const course = list[Number(vid.dataset.idx)];
-          if (course) recordLessonOpen(course.title);
-        }, { once: true });
-      });
-
-      box.querySelectorAll(".course-ext-link").forEach((lnk) => {
-        lnk.addEventListener("click", () => {
-          const course = list[Number(lnk.dataset.idx)];
           if (course) recordLessonOpen(course.title);
         }, { once: true });
       });
